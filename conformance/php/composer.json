@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/oxblade-matice-conformance",
+    "description": "The PHP oracle for oxblade-matice's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "genl/matice": "1.3.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

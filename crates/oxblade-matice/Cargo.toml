@@ -1,0 +1,20 @@
+[package]
+name = "oxblade-matice"
+description = "Rust port of genl/matice: use your Laravel translations in JavaScript, with an @translations directive for oxblade, a generated JavaScript file, and the matice npm package's trans, __ and transChoice helpers."
+documentation = "https://docs.rs/oxblade-matice"
+readme = "README.md"
+keywords = ["oxblade-matice", "matice", "genl"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
