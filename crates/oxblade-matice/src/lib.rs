@@ -1,4 +1,4 @@
-//! Rust port of genl/matice: use your Laravel translations in JavaScript, with an @translations directive for oxblade, a generated JavaScript file, and the matice npm package's trans, __ and transChoice helpers.
+//! Rust port of genl/matice: Laravel translations for JavaScript, from an @translations directive for oxblade or a generated file.
 //!
 //! Upstream: <https://github.com/GENL/matice>
 //!

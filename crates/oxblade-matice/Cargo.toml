@@ -1,10 +1,10 @@
 [package]
 name = "oxblade-matice"
-description = "Rust port of genl/matice: use your Laravel translations in JavaScript, with an @translations directive for oxblade, a generated JavaScript file, and the matice npm package's trans, __ and transChoice helpers."
+description = "Rust port of genl/matice: Laravel translations for JavaScript, from an @translations directive for oxblade or a generated file. Community package, not affiliated with Laravel."
 documentation = "https://docs.rs/oxblade-matice"
 readme = "README.md"
-keywords = ["oxblade-matice", "matice", "genl"]
-categories = ["web-programming"]
+keywords = ["laravel", "matice", "genl", "translations", "oxblade"]
+categories = ["web-programming", "internationalization"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
@@ -15,6 +15,22 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+oxblade = { version = "0.3", optional = true }
+laravel-rust = { version = "0.2", default-features = false, optional = true }
+oxblade-laravel = { version = "0.3", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[features]
+default = ["blade"]
+# `@translations` for an oxblade environment.
+blade = ["dep:oxblade"]
+# The service provider, the config section and `matice:generate` for a Laravel for Rust application.
+laravel = ["blade", "dep:laravel-rust", "dep:oxblade-laravel"]
 
 [lints]
 workspace = true

@@ -1,0 +1,4 @@
+{
+  "note": "The port's answer for every case whose id starts with diff-: a reviewed difference from PHP. Each entry names the reason, matching a bullet of the README's 'Differences from PHP'. Hand-maintained: the PHP generator never writes this file.",
+  "cases": {}
+}

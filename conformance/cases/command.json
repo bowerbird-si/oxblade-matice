@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {"id": "default", "tree": "shop"},
+    {"id": "no-export", "tree": "shop", "no_export": true},
+    {"id": "app-locale", "tree": "shop", "app": {"locale": "fr", "fallback_locale": "de"}},
+    {"id": "custom-path", "tree": "shop", "config": {"generate_translations_path": "assets/js/deep/nested/matice_translations.js"}},
+    {"id": "config-only", "tree": "shop", "config": {"only": ["en/auth"]}, "no_export": true},
+    {"id": "shapes", "tree": "shapes", "no_export": true},
+    {"id": "unicode", "tree": "unicode"},
+    {"id": "empty-tree", "tree": "empty", "no_export": true},
+    {"id": "overwrites-existing-file", "tree": "shop", "cached": {"content": "stale"}},
+    {"id": "missing-lang-directory", "tree": null},
+    {"id": "invalid-json", "tree": "broken-json"},
+    {"id": "unknown-lang-directory", "tree": "shop", "config": {"lang_directory": "elsewhere"}}
+  ]
+}
