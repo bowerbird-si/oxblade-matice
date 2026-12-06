@@ -1,5 +1,7 @@
 //! PHP parity of `Matice::translations` and `Matice::list`: every case of
 //! `conformance/cases/translations.json` against what the pinned PHP image produced.
+// Test code: a failed expectation is the test's failure.
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 
 mod common;
 

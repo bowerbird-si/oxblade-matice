@@ -1,6 +1,8 @@
 //! PHP parity of `@translations` on an oxblade environment: every case of
 //! `conformance/cases/directive.json`, rendered from its `oxblade` template, against what the
 //! pinned PHP image produced for the PHP Blade template.
+// Test code: a failed expectation is the test's failure.
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 #![cfg(feature = "blade")]
 
 mod common;
@@ -65,9 +67,11 @@ fn render(case: &Json, php: &Json, difference: Option<&Json>) -> Result<(), Stri
                         .collect()
                 })
                 .unwrap_or_default();
-            let mut context = RequestContext::default();
-            context.environment = case["app"]["env"].as_str().unwrap_or("local").to_owned();
-            context.locale = request["locale"].as_str().map(str::to_owned);
+            let context = RequestContext {
+                environment: case["app"]["env"].as_str().unwrap_or("local").to_owned(),
+                locale: request["locale"].as_str().map(str::to_owned),
+                ..RequestContext::default()
+            };
             let template = request["oxblade"]
                 .as_str()
                 .or(case["oxblade"].as_str())
@@ -141,7 +145,7 @@ fn check_output(
     }
     for (index, (actual, php_page)) in html.iter().zip(&php_html).enumerate() {
         let expected = expected(php_page, difference)?;
-        if actual != &expected {
+        if actual.as_str() != expected {
             return Err(format!(
                 "{id}, request {index}:\n  PHP:  {expected}\n  port: {actual}"
             ));
@@ -149,10 +153,16 @@ fn check_output(
     }
     match (file, php_file) {
         (None, None) => Ok(()),
-        (Some(actual), Some(expected_file)) if actual == &expected(expected_file, difference)? => Ok(()),
-        (Some(actual), Some(expected_file)) => Err(format!(
-            "{id}, generated file:\n  PHP:  {expected_file}\n  port: {actual}"
-        )),
+        (Some(actual), Some(php)) => {
+            let expected_file = expected(php, difference)?;
+            if actual == expected_file {
+                Ok(())
+            } else {
+                Err(format!(
+                    "{id}, generated file:\n  PHP:  {expected_file}\n  port: {actual}"
+                ))
+            }
+        }
         (actual, expected_file) => Err(format!(
             "{id}: PHP's generated file is {expected_file:?}; the port's is {actual:?}"
         )),

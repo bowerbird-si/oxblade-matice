@@ -1,5 +1,7 @@
 //! The provider, the command and the directive inside a Laravel for Rust application: what a
 //! user installs and registers.
+// Test code: a failed expectation is the test's failure.
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 #![cfg(feature = "laravel")]
 
 mod common;

@@ -1,4 +1,6 @@
 //! The code of the cookbook recipes (docs/cookbook.md), as tests.
+// Test code: a failed expectation is the test's failure.
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 mod common;
 
 use std::sync::Arc;
@@ -145,9 +147,11 @@ fn the_directive_without_laravel() {
     )
     .expect("registered")
     .build();
-    let mut request = RequestContext::default();
-    request.locale = Some("fr".into());
-    request.environment = "local".into();
+    let request = RequestContext {
+        locale: Some("fr".into()),
+        environment: "local".into(),
+        ..RequestContext::default()
+    };
     let html = environment
         .render_layers("page", [Default::default()], &request, None)
         .expect("rendered");

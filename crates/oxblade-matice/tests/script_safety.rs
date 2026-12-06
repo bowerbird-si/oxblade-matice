@@ -4,6 +4,8 @@
 //! that `<!--` and `<script` inside a script element change.
 //!
 //! The same pages built from PHP's bytes break, which is why those bytes differ here.
+// Test code: a failed expectation is the test's failure.
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 
 mod common;
 

@@ -26,9 +26,13 @@ use crate::{Error, Locales, Matice, Restrictions, Result};
 /// # use oxblade_matice::{Matice, MaticeConfig, blade};
 /// # fn main() -> oxblade::error::Result<()> {
 /// let matice = Arc::new(Matice::new(MaticeConfig::new(std::path::Path::new("."))));
-/// let environment = blade::register(Environment::builder(MemoryLoader::new()), matice)?
-///     .view("page", "@translations([\"en\"], only: [\"auth\"])")
-///     .build();
+/// let environment = blade::register(
+///     Environment::builder(
+///         MemoryLoader::new().view("page", "@translations([\"en\"], only: [\"auth\"])"),
+///     ),
+///     matice,
+/// )?
+/// .build();
 /// # let _ = environment;
 /// # Ok(())
 /// # }

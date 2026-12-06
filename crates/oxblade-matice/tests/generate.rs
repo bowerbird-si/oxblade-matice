@@ -1,6 +1,8 @@
 //! PHP parity of `Matice::generate` and of the file `matice:generate` writes: every case of
 //! `conformance/cases/generate.json` and `conformance/cases/command.json` against what the pinned
 //! PHP image produced.
+// Test code: a failed expectation is the test's failure.
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 
 mod common;
 

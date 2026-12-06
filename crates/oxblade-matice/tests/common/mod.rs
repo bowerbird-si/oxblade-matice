@@ -6,6 +6,8 @@
 //! holds the port's answer for the cases whose id starts with `diff-`.
 
 #![allow(dead_code)]
+// Test support: a failed expectation is the test's failure.
+#![allow(clippy::expect_used, clippy::unwrap_used)]
 
 use std::path::{Path, PathBuf};
 
