@@ -59,6 +59,7 @@
     {"id": "diff-proto-key", "tree": "proto", "wrap_in_html": false},
     {"id": "diff-deep-nesting", "tree": "deep", "wrap_in_html": false},
     {"id": "diff-negative-zero-integer", "tree": "neg-zero", "wrap_in_html": false},
+    {"id": "php-group-files-as-json", "tree": "php-groups", "wrap_in_html": false},
     {"id": "diff-php-group-files", "tree": "php-groups", "wrap_in_html": false},
     {"id": "marker-js", "tree": "marker", "wrap_in_html": false},
     {"id": "diff-inline-removes-export-marker", "tree": "marker"},

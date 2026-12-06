@@ -116,7 +116,13 @@ fn stem_and_extension(name: &str) -> (String, String) {
 fn entries(directory: &Path) -> Result<Vec<OsString>> {
     let read = match fs::read_dir(directory) {
         Ok(read) => read,
-        Err(source) if source.kind() == io::ErrorKind::NotFound => {
+        // A file where a directory should be gets Finder's message: PHP says it does not exist.
+        Err(source)
+            if matches!(
+                source.kind(),
+                io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+            ) =>
+        {
             return Err(Error::DirectoryNotFound {
                 path: directory.to_path_buf(),
             });

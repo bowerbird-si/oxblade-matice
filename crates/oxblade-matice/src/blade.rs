@@ -52,15 +52,16 @@ pub fn register<L: Loader>(
             Error::InvalidArgument(message) => invalid(&message),
             error => invalid(&error.to_string()),
         })?;
+        let request = matice.in_locale(context.request().locale.as_deref().unwrap_or(matice.locale()));
         // PHP compiles the directive with the cache flag on in production, and writes the
-        // generated file at compile time when it is missing. oxblade has no compile hook: the
-        // first render that needs the file writes it.
-        let use_cache = matice.config().use_generated_translations_file_in_prod
+        // generated file at compile time when it is missing, with the locale of the request that
+        // compiled the view. oxblade has no compile hook: the first render that needs the file
+        // writes it, with that request's locale.
+        let use_cache = request.config().use_generated_translations_file_in_prod
             && context.request().environment == "production";
         if use_cache {
-            matice.ensure_generated_file();
+            request.ensure_generated_file();
         }
-        let request = matice.in_locale(context.request().locale.as_deref().unwrap_or(matice.locale()));
         let html = request
             .generate_from_blade(use_cache, arguments.locales, &arguments.restrictions)
             .map_err(|error| invalid(&error.to_string()))?;

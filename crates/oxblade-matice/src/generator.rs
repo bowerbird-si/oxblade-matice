@@ -229,11 +229,14 @@ impl Matice {
                     path = %self.config.generate_translations_path.display(),
                     "Trying to use the cached matice translations file but the file was not found."
                 ),
-                Err(error) => tracing::warn!(
+                // PHP reads any bytes; this crate only uses a file it can parse, and otherwise
+                // does what PHP does for a missing one.
+                Err(error @ Error::InvalidCacheFile { .. }) => tracing::warn!(
                     path = %self.config.generate_translations_path.display(),
                     %error,
                     "ignoring the generated matice translations file"
                 ),
+                Err(error) => return Err(error),
             }
         }
         let translations = self.select(&locales, options.filters())?;
@@ -255,7 +258,9 @@ impl Matice {
     /// `generate()`; `translations()` and `matice:generate` take the list as it is.
     fn selection(&self, locales: Locales) -> Vec<String> {
         match locales {
+            // PHP: an empty array is "no locale", like `null`.
             Locales::All => Vec::new(),
+            Locales::List(locales) if locales.is_empty() => Vec::new(),
             Locales::List(mut locales) => {
                 locales.push(self.fallback_locale.clone());
                 let mut unique: Vec<String> = Vec::with_capacity(locales.len());
@@ -296,8 +301,8 @@ impl Matice {
     }
 
     /// The generated file as HTML body, when it exists and this crate can read it. An existing
-    /// file that cannot be read is an error, as `File::get` is; a file in another form is an error
-    /// the caller logs before generating inline.
+    /// file that cannot be read is an error, as `File::get` is; a file in another form is
+    /// `Error::InvalidCacheFile`, which the caller logs before generating inline.
     fn cached(&self) -> Result<Option<String>> {
         let path = &self.config.generate_translations_path;
         match path.try_exists() {
