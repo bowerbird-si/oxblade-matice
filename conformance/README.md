@@ -9,7 +9,8 @@ conformance/
 ├── cases/       inputs: one case per call or scenario, each with a stable id
 ├── lang/        the translation trees the cases use, one folder per tree, as real files
 ├── php/         the Composer project that pins genl/matice 1.3.0 and Laravel 13.45.0
-├── fixtures/    PHP's output, generated and committed, with provenance
+├── fixtures/    PHP's output, generated and committed, with provenance; differences.json is hand-maintained
+├── js/          verify.mjs: the npm helper against the object (maintainer check)
 └── generate.sh  the regeneration command named in parity.toml
 ```
 
@@ -35,6 +36,16 @@ start with `diff-` are reviewed differences: the port's answer is in `fixtures/d
 - `directive.json`: `@translations` rendered from a real view file, once per request. `template` is the
   PHP Blade and `oxblade` the oxblade form the port renders. The fixture holds the HTML of every request
   and the generated file's content afterwards.
+
+## The JavaScript helper
+
+`js/verify.mjs` is a maintainer check, not a test: it downloads the npm package `matice` 1.2.0,
+checks its integrity, and runs its helper against the object in three loading flows (an inline
+script, the generated file, and the page the quick start prints).
+
+```sh
+node conformance/js/verify.mjs
+```
 
 ## Regenerate
 

@@ -1,0 +1,47 @@
+# The package's home page on oss.bowerbird.si (the docs site reads it at a pinned commit). The docs
+# overview is docs/index.md. Keep the claims in step with the README.
+
+tagline = "Rust port of genl/matice: Laravel translations for JavaScript."
+lead = "oxblade-matice hands a Laravel for Rust application's translations to JavaScript: an `@translations` directive for oxblade writes them into a page, and `matice:generate` writes a file for a bundler. PHP is the oracle: 215 conformance cases compare the output with what genl/matice produces."
+install = "cargo add oxblade-matice --git https://github.com/bowerbird-si/oxblade-matice"
+
+[[feature]]
+title = "PHP is the oracle"
+text = "Every output is compared with fixtures that the pinned PHP image produced from genl/matice 1.3.0. The 28 deliberate differences are listed in the README."
+
+[[feature]]
+title = "One directive"
+text = "`@translations` writes the `Matice` object into a layout, for the request's locale, with the locales and namespaces a page needs."
+
+[[feature]]
+title = "Locale and namespace filters"
+text = "`only` and `except` come from the config or from one directive. A short name counts for every locale; a full path names one."
+
+[[feature]]
+title = "A file for a bundler"
+text = "`matice:generate` writes an ECMAScript module. In production `@translations` reads it back and writes its data again."
+
+[[feature]]
+title = "Escaped for a script element"
+text = "Translations, and the locale, cannot end the element or change how it ends. html5ever parses the results in the tests."
+
+[[feature]]
+title = "The npm package, unchanged"
+text = "`trans`, `__` and `transChoice` stay the upstream `matice` package. The object this crate writes is the one it reads."
+
+[[example]]
+title = "Print the object"
+text = "The quick start builds a lang directory with two locales and prints the script element."
+lang = "rust"
+code = """
+let matice = Matice::new(MaticeConfig::new(base.path())).with_locale("fr");
+print!("{}", matice.generate("fr", &GenerateOptions::new())?);
+"""
+
+[[example]]
+title = "In a view"
+text = "The locales are the first argument; the restrictions are named arguments."
+lang = "blade"
+code = """
+<h1>@translations(["fr"], only: ["auth"], except: ["admin"])</h1>
+"""

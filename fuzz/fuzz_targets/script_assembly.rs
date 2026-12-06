@@ -24,7 +24,7 @@ fuzz_target!(|data: &[u8]| {
     let json = body
         .split("translations: ")
         .nth(1)
-        .and_then(|rest| rest.strip_suffix("\n}\n"))
+        .and_then(|rest| rest.strip_suffix("\n}\n;\n"))
         .expect("the object");
     serde_json::from_str::<serde_json::Value>(json).expect("JSON");
     let literal_end = body.find(",\n  fallbackLocale: ").expect("the locale literal");

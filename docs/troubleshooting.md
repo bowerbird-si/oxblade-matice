@@ -1,0 +1,42 @@
+# Troubleshooting
+
+Every failure of oxblade-matice is one `Error` value, or a render error that carries one. This page maps each to its cause and its fix, and answers the questions that come back.
+
+## Errors
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `LocaleNotFound(locale)` | A requested locale has no folder or JSON file under the lang directory. The message is PHP's: "Translations not found for locale: `de`". | Add the locale, or check the name. The fallback locale must exist too: it is added to every list. |
+| `DirectoryNotFound { path }` | The lang directory, or a JSON path, is not a directory. | Check `lang_directory` and `json_paths`. |
+| `InvalidJson { path }` | A JSON file is not valid JSON, does not hold an object or an array, holds a number that is not finite, or nests deeper than 128 levels. | Fix the file. A `.php` file is not read; convert it with `oxblade lang`. |
+| `ReservedKey { path }` | A JSON object has a `__proto__` key. | Rename the key. In a script element it would set the prototype of the object. |
+| `Read { path, source }` | A translation file, or the generated file, could not be read. | Check the path and its permissions. A folder where the generated file should be gives this error. |
+| `CacheWithoutHtml` | `GenerateOptions::use_cache(true)` with `wrap_in_html(false)`. | The cache needs the HTML wrapper, as in PHP. |
+| `InvalidCacheFile { path }` | The generated file exists but is not in the layout this crate writes. | Run `matice:generate` again. A file in another form is ignored with a warning, not inlined. |
+| `Write { path, source }` | The generated file could not be written. | Check the folder's permissions. |
+| `DepthExceeded { path }` | The lang directory nests deeper than 64 levels, which a symbolic-link cycle also causes. | Remove the cycle or the nesting. |
+| `InvalidArgument(message)` | An `@translations` argument has no meaning: a third positional argument, a label other than `only` or `except`, a non-string locale in a list. | See [The directive](blade.md) for the arguments. |
+
+## The page shows "Using cached translations" but `lang/` changed
+
+In production the directive reads the generated file, not `lang/`. Run `matice:generate` again after a change.
+
+## `trans` is undefined
+
+The helper did not load, or it loaded before `Matice` existed. Put `@translations` before the application's script. When the translations come from the generated file, assign it to the global first: `window.Matice = Matice`. And load `matice` through a bundler: `dist/matice.min.js` defines no global.
+
+## `blade:check` reports `@translations` as unchecked
+
+oxblade has no checker signature for a package's inline directive. The report does not fail the check, and it does not validate the arguments. A wrong argument is a render error with an `InvalidArgument` cause.
+
+## A number prints differently
+
+The port prints numbers as PHP's `json_encode` does: `1.0` as `1`, `1e17` as `1.0e+17`, non-ASCII text as `\uXXXX`. One case differs: an integer `-0` prints `-0` where PHP prints `0`.
+
+## A directive with restrictions is slow in production
+
+It reads `lang/` on every request, because a shared generated file cannot hold one page's filters. Narrow the tree with the config's `only` instead, so that the generated file holds what every page needs.
+
+## The script element is not where the template has it
+
+The directive writes a comment and the element where it stands, and nothing after it. A translation cannot end the element early. If the layout moves it, check the template around the directive: Blade's whitespace rules apply to the line of the directive.

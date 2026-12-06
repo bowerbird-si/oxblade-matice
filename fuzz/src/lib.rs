@@ -15,13 +15,20 @@ pub fn generator(file: &str, data: &[u8], locale: &str) -> Option<(tempfile::Tem
     Some((base, matice))
 }
 
-/// The text inside the `<script id="matice-translations">` element of an HTML page this crate
-/// wrote.
+/// The JavaScript inside the `<script id="matice-translations">` element of an HTML page this crate
+/// wrote, without the comment lines PHP's layout puts first inside the element. Those comments are
+/// complete before the object starts, so they leave the tokenizer in its script data state.
 pub fn script_body(html: &str) -> &str {
-    html.split("<script id=\"matice-translations\">")
+    let body = html
+        .split("<script id=\"matice-translations\">")
         .nth(1)
         .and_then(|rest| rest.split("</script>").next())
-        .unwrap_or("")
+        .unwrap_or("");
+    let body = body
+        .strip_prefix("\n    <!-- Matice Laravel Translations generated -->\n")
+        .unwrap_or(body);
+    body.strip_prefix("<!-- Using cached translations -->\n")
+        .unwrap_or(body)
 }
 
 /// Whether `text` holds a sequence that changes what a browser's HTML parser takes a script
@@ -84,13 +91,32 @@ pub fn call(data: &[u8]) -> Option<(Vec<String>, Restrictions)> {
     Some((locales, restrictions))
 }
 
-/// The translations this crate reads from one JSON file, as the JSON it writes.
-pub fn json_of(file: &str, data: &[u8]) -> Option<String> {
+/// The translations this crate reads from one JSON file, as the JSON it writes: the file's value
+/// under its locale key and its group key, as the `Matice` object holds it.
+pub fn json_of(data: &[u8]) -> Option<String> {
     let base = tempfile::tempdir().ok()?;
     std::fs::create_dir_all(base.path().join("lang/en")).ok()?;
-    std::fs::write(base.path().join("lang/en").join(file), data).ok()?;
+    std::fs::write(base.path().join("lang/en/x.json"), data).ok()?;
     Matice::new(MaticeConfig::new(base.path()))
         .translations(Vec::<String>::new(), &Restrictions::new())
         .ok()
         .map(|translations| translations.to_json())
+        .map(|tree| {
+            tree.strip_prefix("{\"en\":{\"x\":")
+                .and_then(|rest| rest.strip_suffix("}}"))
+                .unwrap_or(&tree)
+                .to_owned()
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn strips_the_wrapper_comments() {
+        let inline = "<script id=\"matice-translations\">\n    <!-- Matice Laravel Translations generated -->\n; const Matice = {}\n;\n</script>";
+        assert_eq!(super::script_body(inline), "; const Matice = {}\n;\n");
+        let cached = "<script id=\"matice-translations\">\n    <!-- Matice Laravel Translations generated -->\n<!-- Using cached translations -->\n; /*x*/\n;\n</script>";
+        assert_eq!(super::script_body(cached), "; /*x*/\n;\n");
+        assert!(!super::has_markup_opener("; const Matice = {\n  locale: 'x',\n  translations: {\"a\":\"\\u003C!--\"}\n}\n;\n"));
+    }
 }
