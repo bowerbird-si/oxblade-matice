@@ -445,6 +445,11 @@
         {
             "kind": "output",
             "out": "const Matice = {\n  locale: 'en',\n  fallbackLocale: 'en',\n  translations: {\"en\":{\"auth\":{\"failed\":\"php file\"},\"plain\":{\"from_json\":true},\"validation\":{\"required\":\"The :attribute field is required.\",\"nested\":{\"email\":\"The :attribute must be a valid email address.\"}}},\"fr\":{\"auth\":{\"failed\":\"fichier php\"}}}\n}\n\nexport {Matice}",
+            "id": "php-group-files-as-json"
+        },
+        {
+            "kind": "output",
+            "out": "const Matice = {\n  locale: 'en',\n  fallbackLocale: 'en',\n  translations: {\"en\":{\"auth\":{\"failed\":\"php file\"},\"plain\":{\"from_json\":true},\"validation\":{\"required\":\"The :attribute field is required.\",\"nested\":{\"email\":\"The :attribute must be a valid email address.\"}}},\"fr\":{\"auth\":{\"failed\":\"fichier php\"}}}\n}\n\nexport {Matice}",
             "id": "diff-php-group-files"
         },
         {

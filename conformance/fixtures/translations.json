@@ -241,7 +241,7 @@
             "out": {
                 "json": "{\"en\":{\"neg\":{\"neg_zero_int\":0,\"neg_zero_float\":-0,\"plus_zero\":0,\"plus_zero_float\":0}}}"
             },
-            "id": "tree-neg-zero"
+            "id": "diff-tree-neg-zero"
         },
         {
             "kind": "output",
@@ -774,6 +774,13 @@
             "message": "array_merge(): Argument #2 must be of type array, null given",
             "status": null,
             "id": "invalid-utf8"
+        },
+        {
+            "kind": "output",
+            "out": {
+                "json": "{\"en\":{\"auth\":{\"failed\":\"php file\"},\"plain\":{\"from_json\":true},\"validation\":{\"required\":\"The :attribute field is required.\",\"nested\":{\"email\":\"The :attribute must be a valid email address.\"}}},\"fr\":{\"auth\":{\"failed\":\"fichier php\"}}}"
+            },
+            "id": "php-group-files-as-json"
         },
         {
             "kind": "output",
