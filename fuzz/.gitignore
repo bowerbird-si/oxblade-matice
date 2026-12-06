@@ -1,0 +1,6 @@
+target
+/corpus/*/*
+!/corpus/*/*.json
+!/corpus/*/*.txt
+coverage
+artifacts

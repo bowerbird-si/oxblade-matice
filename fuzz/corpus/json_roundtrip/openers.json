@@ -1,0 +1,1 @@
+{"comment_open":"<!--","script_open":"<script>alert(1)</script>","both":"<!-- <script>","upper":"<SCRIPT>","mixed":"<ScRiPt x>","tag_only":"<script src=\"a\">","case_close":"</SCRIPT>","script_word":"<scripty","script_dot":"<script.foo","comment_then_upper":"<!--\n<SCRIPT TYPE=\"x\">"}

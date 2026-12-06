@@ -1,0 +1,2 @@
+fr  x
+{"k":"</script><!--<script"}

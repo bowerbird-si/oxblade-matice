@@ -1,0 +1,2 @@
+en
+{"except":["en/auth/failed/x"]}
