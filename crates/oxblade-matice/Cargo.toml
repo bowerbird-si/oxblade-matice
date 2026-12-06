@@ -15,7 +15,9 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
-serde_json = { version = "1", features = ["preserve_order"] }
+# `preserve_order` keeps object keys in file order, as PHP arrays do; `float_roundtrip` parses
+# floats to the nearest double, as PHP's `json_decode` does (the fast path can be one ulp off).
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 oxblade = { version = "0.3", optional = true }
 laravel-rust = { version = "0.2", default-features = false, optional = true }
