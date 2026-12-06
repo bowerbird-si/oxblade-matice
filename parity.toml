@@ -16,26 +16,239 @@ php = "8.4"
 
 [environment.packages]
 "genl/matice" = "1.3.0"
+"laravel/framework" = "v13.45.0"
+"orchestra/testbench" = "v11.3.1"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
+# The port's answer for every case whose id starts with `diff-`: a reviewed difference from PHP.
+hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
-count = 0
+count = 213
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-05
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# One row per upstream ability. `conformance/cases/<group>.json#<id>` names a case PHP generated.
+# `design/plan.md` section 2 explains each behaviour and section 4 every difference.
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of genl/matice"
+id = "directive.translations"
+upstream = "@translations directive (Blade::directive in MaticeServiceProvider::boot)"
 status = "planned"
 core = true
+
+[[ability]]
+id = "directive.locales"
+upstream = "@translations with no argument, null, a string or an array of locales"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.options"
+upstream = "@translations($locales, ['only' => …, 'except' => …])"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.generated-file-in-prod"
+upstream = "@translations uses the generated file in production and generates it when missing"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.generate"
+upstream = "BladeTranslationsGenerator::generate($locales, $wrapInHtml, $useCache, $hasExport, $options)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.generate-from-blade"
+upstream = "BladeTranslationsGenerator::generateFromBlade($useCache, $locales, $options)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.cached-file"
+upstream = "generate() with $useCache: reading the generated file"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.translations"
+upstream = "BladeTranslationsGenerator::translations($locales, $options)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.locales"
+upstream = "generate() normalises the locales and adds the fallback locale"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.js-object"
+upstream = "makeMaticeJSObject: the Matice object with json_encode"
+status = "planned"
+core = true
+
+[[ability]]
+id = "generator.html"
+upstream = "makeMaticeHtml: the comments and <script id=\"matice-translations\">"
+status = "planned"
+core = true
+
+[[ability]]
+id = "helpers.make-folder-files-tree"
+upstream = "Helpers::makeFolderFilesTree and Helpers::readLocaleFolder"
+status = "planned"
+core = true
+
+[[ability]]
+id = "helpers.tree-php-files"
+upstream = "readLocaleFolder merges lang/<locale>/<group>.php through require"
+status = "planned"
+core = true
+
+[[ability]]
+id = "helpers.json-paths"
+upstream = "Helpers::getJsonPaths: Lang::getLoader()->jsonPaths()"
+status = "planned"
+core = false
+
+[[ability]]
+id = "helpers.apply-translation-restrictions"
+upstream = "Helpers::applyTranslationRestrictions with config('matice.only') and config('matice.except')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "helpers.resolve-namespaces"
+upstream = "Helpers::resolveNamespaces and Helpers::namespaceToDotPath"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.make-folder-files-tree"
+upstream = "MaticeServiceProvider::makeFolderFilesTree (public static)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "translator.list"
+upstream = "Translator::macro('list')"
+status = "planned"
+core = false
+
+[[ability]]
+id = "command.matice-generate"
+upstream = "matice:generate (TranslationsGeneratorCommand)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "command.no-export"
+upstream = "matice:generate --no-export"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.lang_directory"
+upstream = "config('matice.lang_directory'), default lang_path()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.use_generated_translations_file_in_prod"
+upstream = "config('matice.use_generated_translations_file_in_prod'), default true"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.generate_translations_path"
+upstream = "config('matice.generate_translations_path'), default resource_path('assets/js/matice_translations.js')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.only"
+upstream = "config('matice.only'), default []"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.except"
+upstream = "config('matice.except'), default []"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.publish"
+upstream = "vendor:publish --tag=config for config/matice.php"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.register-boot"
+upstream = "MaticeServiceProvider::register and ::boot: config merge, command, directive, macro"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.discovery"
+upstream = "Composer extra.laravel providers and aliases"
+status = "planned"
+core = false
+
+[[ability]]
+id = "container.matice"
+upstream = "Container singleton 'matice'"
+status = "planned"
+core = false
+
+[[ability]]
+id = "facade.matice"
+upstream = "Facades\\Matice and the 'Matice' alias"
+status = "planned"
+core = false
+
+[[ability]]
+id = "exceptions.locale-not-found"
+upstream = "LocaleTranslationsFileOrDirNotFoundException"
+status = "planned"
+core = true
+
+[[ability]]
+id = "errors.typed"
+upstream = "Exceptions and abort(400) for a cache without HTML"
+status = "planned"
+core = false
+
+[[ability]]
+id = "tree.value-rules"
+upstream = "json_decode, array_merge and json_encode semantics of the tree"
+status = "planned"
+core = true
+
+[[ability]]
+id = "tree.reserved-and-range"
+upstream = "Any JSON value PHP can decode"
+status = "planned"
+core = false
+
+[[ability]]
+id = "js.exports"
+upstream = "npm package matice: trans, __, transChoice, setLocale, getLocale, locales, MaticeLocalizationConfig, TranslationOptions"
+status = "planned"
+core = false
+
+[[ability]]
+id = "js.browser-bundle"
+upstream = "npm package matice: dist/matice.min.js loaded with a script tag"
+status = "planned"
+core = false

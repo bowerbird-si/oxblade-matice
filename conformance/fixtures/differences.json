@@ -1,0 +1,314 @@
+{
+  "note": "The port's answer for every case whose id starts with diff-: a reviewed difference from PHP, matching a bullet of the README's 'Differences from PHP'. `replace` rewrites PHP's output into the port's, string by string; `error` names the Error variant; `same_as` points at another case's PHP output; `out` replaces PHP's output. Hand-maintained: the PHP generator never writes this file.",
+  "cases": {
+    "directive/diff-locale-with-quote": {
+      "reason": "The locale is a JavaScript string literal: `'`, `\\`, line breaks, both line separators and every `<` are escaped. PHP writes the locale as it is.",
+      "replace": [
+        {
+          "php": "locale: 'en'x',",
+          "rust": "locale: 'en\\'x',"
+        }
+      ]
+    },
+    "directive/diff-production-cold-cache-compile-only": {
+      "reason": "The generated file is written when `@translations` first renders, not when the view compiles: a view that is only compiled writes no file.",
+      "out": {
+        "html": [],
+        "file": null
+      }
+    },
+    "directive/diff-request-locale-with-quote": {
+      "reason": "The locale is a JavaScript string literal: `'`, `\\`, line breaks, both line separators and every `<` are escaped. PHP writes the locale as it is.",
+      "replace": [
+        {
+          "php": "locale: 'fr'x',",
+          "rust": "locale: 'fr\\'x',"
+        }
+      ]
+    },
+    "generate/diff-cached-file-removes-export-marker": {
+      "reason": "Only the trailing export statement of the generated file is removed. PHP also removes `export {Matice}` inside translations. The header names the Rust command.",
+      "replace": [
+        {
+          "php": "\"export_marker\":\"\"",
+          "rust": "\"export_marker\":\"export {Matice}\""
+        },
+        {
+          "php": "\"again\":\"x  y\"",
+          "rust": "\"again\":\"x export {Matice} y\""
+        },
+        {
+          "php": "\"prefix\":\"before  after\"",
+          "rust": "\"prefix\":\"before export {Matice}export {Matice} after\""
+        }
+      ]
+    },
+    "generate/diff-deep-nesting": {
+      "reason": "Nesting deeper than the JSON parser's 128 levels is `Error::InvalidJson`; PHP decodes up to 512 levels.",
+      "error": "InvalidJson"
+    },
+    "generate/diff-empty-cache-file": {
+      "reason": "A generated file in another form is not inlined: it is ignored with a warning and the translations are generated inline. PHP inlines any bytes.",
+      "same_as": "cache-missing-falls-back"
+    },
+    "generate/diff-fallback-locale-with-quote": {
+      "reason": "The locale is a JavaScript string literal: `'`, `\\`, line breaks, both line separators and every `<` are escaped. PHP writes the locale as it is.",
+      "replace": [
+        {
+          "php": "fallbackLocale: 'o'clock',",
+          "rust": "fallbackLocale: 'o\\'clock',"
+        }
+      ]
+    },
+    "generate/diff-foreign-cache-file": {
+      "reason": "A generated file in another form is not inlined: it is ignored with a warning and the translations are generated inline. PHP inlines any bytes.",
+      "same_as": "cache-missing-falls-back"
+    },
+    "generate/diff-inf-number": {
+      "reason": "A JSON number that is not finite (1e400) is refused with `Error::InvalidJson`; PHP prints `translations: ` with nothing after it.",
+      "error": "InvalidJson"
+    },
+    "generate/diff-inline-removes-export-marker": {
+      "reason": "Only the trailing export statement of the generated file is removed. PHP also removes `export {Matice}` inside translations.",
+      "replace": [
+        {
+          "php": "\"export_marker\":\"\"",
+          "rust": "\"export_marker\":\"export {Matice}\""
+        },
+        {
+          "php": "\"again\":\"x  y\"",
+          "rust": "\"again\":\"x export {Matice} y\""
+        },
+        {
+          "php": "\"prefix\":\"before  after\"",
+          "rust": "\"prefix\":\"before export {Matice}export {Matice} after\""
+        }
+      ]
+    },
+    "generate/diff-locale-with-angle-bracket": {
+      "reason": "The locale is a JavaScript string literal: `'`, `\\`, line breaks, both line separators and every `<` are escaped. PHP writes the locale as it is.",
+      "replace": [
+        {
+          "php": "locale: 'en<script>',",
+          "rust": "locale: 'en\\u003Cscript>',"
+        }
+      ]
+    },
+    "generate/diff-locale-with-line-separator": {
+      "reason": "The locale is a JavaScript string literal: `'`, `\\`, line breaks, both line separators and every `<` are escaped. PHP writes the locale as it is.",
+      "replace": [
+        {
+          "php": "locale: 'fr x',",
+          "rust": "locale: 'fr\\u2028x',"
+        }
+      ]
+    },
+    "generate/diff-locale-with-newline": {
+      "reason": "The locale is a JavaScript string literal: `'`, `\\`, line breaks, both line separators and every `<` are escaped. PHP writes the locale as it is.",
+      "replace": [
+        {
+          "php": "locale: 'en\nx',",
+          "rust": "locale: 'en\\nx',"
+        }
+      ]
+    },
+    "generate/diff-locale-with-quote": {
+      "reason": "The locale is a JavaScript string literal: `'`, `\\`, line breaks, both line separators and every `<` are escaped. PHP writes the locale as it is.",
+      "replace": [
+        {
+          "php": "locale: 'en'x',",
+          "rust": "locale: 'en\\'x',"
+        }
+      ]
+    },
+    "generate/diff-negative-zero-integer": {
+      "reason": "The JSON parser keeps `-0` as a float, so it prints `-0` where PHP prints `0`.",
+      "replace": [
+        {
+          "php": "\"neg_zero_int\":0",
+          "rust": "\"neg_zero_int\":-0"
+        }
+      ]
+    },
+    "generate/diff-php-group-files": {
+      "reason": "Translation groups are JSON files: a `.php` group file is not executed and leaves an empty entry, or empties the folder of the same stem.",
+      "replace": [
+        {
+          "php": "{\"failed\":\"php file\"}",
+          "rust": "[]"
+        },
+        {
+          "php": "{\"required\":\"The :attribute field is required.\",\"nested\":{\"email\":\"The :attribute must be a valid email address.\"}}",
+          "rust": "[]"
+        },
+        {
+          "php": "{\"failed\":\"fichier php\"}",
+          "rust": "[]"
+        }
+      ]
+    },
+    "generate/diff-proto-key": {
+      "reason": "A `__proto__` key is refused with `Error::ReservedKey`: in an object literal it would set the prototype. PHP writes it.",
+      "error": "ReservedKey"
+    },
+    "generate/diff-script-openers-html": {
+      "reason": "The `<` of `<!--` and of `<script` before whitespace, `/` or `>` is written `\\u003C`: together inside one script element they stop the element's own `</script>` from ending it. PHP writes `<`.",
+      "replace": [
+        {
+          "php": "\"comment_open\":\"<!--\"",
+          "rust": "\"comment_open\":\"\\u003C!--\""
+        },
+        {
+          "php": "\"script_open\":\"<script>alert(1)<\\/script>\"",
+          "rust": "\"script_open\":\"\\u003Cscript>alert(1)<\\/script>\""
+        },
+        {
+          "php": "\"both\":\"<!-- <script>\"",
+          "rust": "\"both\":\"\\u003C!-- \\u003Cscript>\""
+        },
+        {
+          "php": "\"upper\":\"<SCRIPT>\"",
+          "rust": "\"upper\":\"\\u003CSCRIPT>\""
+        },
+        {
+          "php": "\"mixed\":\"<ScRiPt x>\"",
+          "rust": "\"mixed\":\"\\u003CScRiPt x>\""
+        },
+        {
+          "php": "\"tag_only\":\"<script src=\\\"a\\\">\"",
+          "rust": "\"tag_only\":\"\\u003Cscript src=\\\"a\\\">\""
+        },
+        {
+          "php": "\"comment_then_upper\":\"<!--\\n<SCRIPT TYPE=\\\"x\\\">\"",
+          "rust": "\"comment_then_upper\":\"\\u003C!--\\n\\u003CSCRIPT TYPE=\\\"x\\\">\""
+        }
+      ]
+    },
+    "generate/diff-script-openers-js": {
+      "reason": "The `<` of `<!--` and of `<script` before whitespace, `/` or `>` is written `\\u003C`: together inside one script element they stop the element's own `</script>` from ending it. PHP writes `<`.",
+      "replace": [
+        {
+          "php": "\"comment_open\":\"<!--\"",
+          "rust": "\"comment_open\":\"\\u003C!--\""
+        },
+        {
+          "php": "\"script_open\":\"<script>alert(1)<\\/script>\"",
+          "rust": "\"script_open\":\"\\u003Cscript>alert(1)<\\/script>\""
+        },
+        {
+          "php": "\"both\":\"<!-- <script>\"",
+          "rust": "\"both\":\"\\u003C!-- \\u003Cscript>\""
+        },
+        {
+          "php": "\"upper\":\"<SCRIPT>\"",
+          "rust": "\"upper\":\"\\u003CSCRIPT>\""
+        },
+        {
+          "php": "\"mixed\":\"<ScRiPt x>\"",
+          "rust": "\"mixed\":\"\\u003CScRiPt x>\""
+        },
+        {
+          "php": "\"tag_only\":\"<script src=\\\"a\\\">\"",
+          "rust": "\"tag_only\":\"\\u003Cscript src=\\\"a\\\">\""
+        },
+        {
+          "php": "\"comment_then_upper\":\"<!--\\n<SCRIPT TYPE=\\\"x\\\">\"",
+          "rust": "\"comment_then_upper\":\"\\u003C!--\\n\\u003CSCRIPT TYPE=\\\"x\\\">\""
+        }
+      ]
+    },
+    "translations/diff-deep-nesting": {
+      "reason": "Nesting deeper than the JSON parser's 128 levels is `Error::InvalidJson`; PHP decodes up to 512 levels.",
+      "error": "InvalidJson"
+    },
+    "translations/diff-inf-number": {
+      "reason": "A JSON number that is not finite (1e400) is refused with `Error::InvalidJson`; PHP prints `translations: ` with nothing after it.",
+      "error": "InvalidJson"
+    },
+    "translations/diff-negative-zero-integer": {
+      "reason": "The JSON parser keeps `-0` as a float, so it prints `-0` where PHP prints `0`.",
+      "replace": [
+        {
+          "php": "\"neg_zero_int\":0",
+          "rust": "\"neg_zero_int\":-0"
+        }
+      ]
+    },
+    "translations/diff-php-file-same-stem-as-folder": {
+      "reason": "Translation groups are JSON files: a `.php` group file is not executed and leaves an empty entry, or empties the folder of the same stem.",
+      "replace": [
+        {
+          "php": "{\"from_php\":\"same stem as the folder\"}",
+          "rust": "[]"
+        }
+      ]
+    },
+    "translations/diff-php-group-files": {
+      "reason": "Translation groups are JSON files: a `.php` group file is not executed and leaves an empty entry, or empties the folder of the same stem.",
+      "replace": [
+        {
+          "php": "{\"failed\":\"php file\"}",
+          "rust": "[]"
+        },
+        {
+          "php": "{\"required\":\"The :attribute field is required.\",\"nested\":{\"email\":\"The :attribute must be a valid email address.\"}}",
+          "rust": "[]"
+        },
+        {
+          "php": "{\"failed\":\"fichier php\"}",
+          "rust": "[]"
+        }
+      ]
+    },
+    "translations/diff-proto-key": {
+      "reason": "A `__proto__` key is refused with `Error::ReservedKey`: in an object literal it would set the prototype. PHP writes it.",
+      "error": "ReservedKey"
+    },
+    "translations/diff-proto-key-nested": {
+      "reason": "A `__proto__` key is refused with `Error::ReservedKey`: in an object literal it would set the prototype. PHP writes it.",
+      "error": "ReservedKey"
+    },
+    "translations/diff-script-openers": {
+      "reason": "The `<` of `<!--` and of `<script` before whitespace, `/` or `>` is written `\\u003C`: together inside one script element they stop the element's own `</script>` from ending it. PHP writes `<`.",
+      "replace": [
+        {
+          "php": "\"comment_open\":\"<!--\"",
+          "rust": "\"comment_open\":\"\\u003C!--\""
+        },
+        {
+          "php": "\"script_open\":\"<script>alert(1)<\\/script>\"",
+          "rust": "\"script_open\":\"\\u003Cscript>alert(1)<\\/script>\""
+        },
+        {
+          "php": "\"both\":\"<!-- <script>\"",
+          "rust": "\"both\":\"\\u003C!-- \\u003Cscript>\""
+        },
+        {
+          "php": "\"upper\":\"<SCRIPT>\"",
+          "rust": "\"upper\":\"\\u003CSCRIPT>\""
+        },
+        {
+          "php": "\"mixed\":\"<ScRiPt x>\"",
+          "rust": "\"mixed\":\"\\u003CScRiPt x>\""
+        },
+        {
+          "php": "\"tag_only\":\"<script src=\\\"a\\\">\"",
+          "rust": "\"tag_only\":\"\\u003Cscript src=\\\"a\\\">\""
+        },
+        {
+          "php": "\"comment_then_upper\":\"<!--\\n<SCRIPT TYPE=\\\"x\\\">\"",
+          "rust": "\"comment_then_upper\":\"\\u003C!--\\n\\u003CSCRIPT TYPE=\\\"x\\\">\""
+        }
+      ]
+    },
+    "translations/diff-tree-neg-zero": {
+      "reason": "The JSON parser keeps `-0` as a float, so it prints `-0` where PHP prints `0`.",
+      "replace": [
+        {
+          "php": "\"neg_zero_int\":0",
+          "rust": "\"neg_zero_int\":-0"
+        }
+      ]
+    }
+  }
+}
