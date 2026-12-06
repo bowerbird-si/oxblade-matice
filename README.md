@@ -63,6 +63,9 @@ See the [guide](docs/index.md).
 1 tests · 0 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
+<!-- kit:related -->
+<!-- /kit:related -->
+
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
