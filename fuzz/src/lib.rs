@@ -2,8 +2,6 @@
 //! written inside a script element cannot change what a browser takes as markup.
 #![allow(missing_docs)]
 
-use std::path::Path;
-
 use oxblade_matice::{Matice, MaticeConfig, Restrictions};
 
 /// A temporary directory holding `lang/<file>` with the given bytes, and its generator with the
@@ -87,7 +85,7 @@ pub fn call(data: &[u8]) -> Option<(Vec<String>, Restrictions)> {
 }
 
 /// The translations this crate reads from one JSON file, as the JSON it writes.
-pub fn json_of(file: &Path, data: &[u8]) -> Option<String> {
+pub fn json_of(file: &str, data: &[u8]) -> Option<String> {
     let base = tempfile::tempdir().ok()?;
     std::fs::create_dir_all(base.path().join("lang/en")).ok()?;
     std::fs::write(base.path().join("lang/en").join(file), data).ok()?;

@@ -19,7 +19,7 @@ fuzz_target!(|data: &[u8]| {
     };
     let matice = Arc::new(Matice::new(MaticeConfig::new(base.path())).with_locale(text));
     let Ok(environment) = blade::register(
-        Environment::builder(MemoryLoader::new()).view("probe", format!("@translations({text})")),
+        Environment::builder(MemoryLoader::new().view("probe", format!("@translations({text})"))),
         matice,
     ) else {
         return;

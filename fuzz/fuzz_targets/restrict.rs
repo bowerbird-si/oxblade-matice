@@ -2,7 +2,7 @@
 
 //! Arbitrary namespaces and locales on a fixed tree: never a panic, always JSON.
 use libfuzzer_sys::fuzz_target;
-use oxblade_matice::{Matice, MaticeConfig, Restrictions};
+use oxblade_matice::{Matice, MaticeConfig};
 use oxblade_matice_fuzz::call;
 
 const TREE: &[(&str, &str)] = &[
