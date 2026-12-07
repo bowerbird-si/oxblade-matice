@@ -123,9 +123,9 @@ The settings are the `MaticeConfig` section, with PHP's keys and defaults: `lang
 ## Compatibility
 
 <!-- kit:compatibility -->
-| Crate | Framework | MSRV |
-| --- | --- | --- |
-| `oxblade-matice` | `laravel-rust` 0.2 | 1.99 |
+| Crate | Framework | Lowest supported | Latest tested | MSRV |
+| --- | --- | --- | --- | --- |
+| `oxblade-matice` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 The `blade` feature is tested with oxblade 0.3, and the `laravel` feature with laravel-rust 0.2 and oxblade-laravel 0.3. The `Matice` object is checked against the npm package `matice` 1.2.0 by `conformance/js/verify.mjs`.
