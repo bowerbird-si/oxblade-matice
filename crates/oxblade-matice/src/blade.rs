@@ -8,16 +8,19 @@
 
 use std::sync::Arc;
 
+use oxblade::check::Signature;
 use oxblade::engine::EnvironmentBuilder;
 use oxblade::error::{Error as BladeError, ErrorKind, Result as BladeResult};
 use oxblade::loader::Loader;
+use oxblade::shape::TypeDesc;
 use oxblade::value::Value;
 
 use crate::{Error, Locales, Matice, Restrictions, Result};
 
-/// Registers `@translations`. The arguments are the locales (a string or a list of strings, or
-/// nothing for every locale) and the per-call restrictions: a map such as `{ only: ["auth"] }`, or
-/// the named arguments `only: [… ]` and `except: […]`. A view data map works too.
+/// Registers `@translations`, with the argument types `blade:check` holds it to. The arguments
+/// are the locales (a string or a list of strings, or nothing for every locale) and the per-call
+/// restrictions: a map such as `{ only: ["auth"] }`, or the named arguments `only: […]` and
+/// `except: […]`. A view data map works too.
 ///
 /// ```no_run
 /// # use std::sync::Arc;
@@ -45,32 +48,57 @@ pub fn register<L: Loader>(
     builder: EnvironmentBuilder<L>,
     matice: Arc<Matice>,
 ) -> BladeResult<EnvironmentBuilder<L>> {
-    builder.directive_fn("translations", move |args, out, context| {
-        if context.plain_text() {
-            return Err(invalid(
-                "@translations writes a script element and cannot be used in a plain-text view",
-            ));
-        }
-        let labels: Vec<Option<&str>> = args.iter_labeled().map(|(label, _)| label).collect();
-        let arguments = arguments(args.values(), &labels).map_err(|error| match error {
-            Error::InvalidArgument(message) => invalid(&message),
-            error => invalid(&error.to_string()),
-        })?;
-        let request = matice.in_locale(context.request().locale.as_deref().unwrap_or(matice.locale()));
-        // PHP compiles the directive with the cache flag on in production, and writes the
-        // generated file at compile time when it is missing, with the locale of the request that
-        // compiled the view. oxblade has no compile hook: the first render that needs the file
-        // writes it, with that request's locale.
-        let use_cache = request.config().use_generated_translations_file_in_prod
-            && context.request().environment == "production";
-        if use_cache {
-            request.ensure_generated_file();
-        }
-        let html = request
-            .generate_from_blade(use_cache, arguments.locales, &arguments.restrictions)
-            .map_err(|error| invalid(&error.to_string()))?;
-        out.raw(&html)
-    })
+    builder.directive_fn_with_signature(
+        "translations",
+        move |args, out, context| {
+            if context.plain_text() {
+                return Err(invalid(
+                    "@translations writes a script element and cannot be used in a plain-text view",
+                ));
+            }
+            let labels: Vec<Option<&str>> = args.iter_labeled().map(|(label, _)| label).collect();
+            let arguments = arguments(args.values(), &labels).map_err(|error| match error {
+                Error::InvalidArgument(message) => invalid(&message),
+                error => invalid(&error.to_string()),
+            })?;
+            let request = matice.in_locale(context.request().locale.as_deref().unwrap_or(matice.locale()));
+            // PHP compiles the directive with the cache flag on in production, and writes the
+            // generated file at compile time when it is missing, with the locale of the request that
+            // compiled the view. oxblade has no compile hook: the first render that needs the file
+            // writes it, with that request's locale.
+            let use_cache = request.config().use_generated_translations_file_in_prod
+                && context.request().environment == "production";
+            if use_cache {
+                request.ensure_generated_file();
+            }
+            let html = request
+                .generate_from_blade(use_cache, arguments.locales, &arguments.restrictions)
+                .map_err(|error| invalid(&error.to_string()))?;
+            out.raw(&html)
+        },
+        signature(),
+    )
+}
+
+/// What `blade:check` holds the arguments to: the locales, then the options. A named `only:` or
+/// `except:` argument takes the next position and is a string or a list of strings.
+fn signature() -> Signature {
+    let list = || TypeDesc::List {
+        element: Box::new(TypeDesc::String),
+        length: None,
+    };
+    let map = || TypeDesc::Map {
+        key: Box::new(TypeDesc::String),
+        value: Box::new(TypeDesc::Any),
+    };
+    Signature {
+        parameters: vec![
+            TypeDesc::Option(Box::new(TypeDesc::Union(vec![TypeDesc::String, list(), map()]))),
+            TypeDesc::Option(Box::new(TypeDesc::Union(vec![map(), list(), TypeDesc::String]))),
+        ],
+        variadic: Some(TypeDesc::Union(vec![list(), TypeDesc::String])),
+        returns: TypeDesc::Null,
+    }
 }
 
 fn invalid(message: &str) -> BladeError {

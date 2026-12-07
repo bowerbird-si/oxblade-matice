@@ -98,7 +98,7 @@ Output matches PHP byte for byte except where a difference is listed here, with 
 - **The generated file's header names the Rust command**: `cargo run -- matice:generate` where PHP names `php artisan matice:generate`. Every other byte of the file is PHP's.
 - **Errors are values.** PHP throws `LocaleTranslationsFileOrDirNotFoundException`, a `TypeError` for a JSON file that holds no array, or aborts with 400 for a cache without the HTML wrapper. The port returns `Error`: `LocaleNotFound` with PHP's message, `CacheWithoutHtml` with PHP's message, `DirectoryNotFound`, `Read`, `InvalidJson`, `ReservedKey`, `DepthExceeded`, `InvalidArgument`, `InvalidCacheFile` and `Write`.
 - **Some values are refused.** A JSON object key `__proto__` is `Error::ReservedKey`: in an object literal it would set the prototype instead of adding a property. A number that is not finite, such as `1e400`, and nesting deeper than the JSON parser's 128 levels are `Error::InvalidJson`: PHP prints `translations: ` with nothing after it, and decodes up to 512 levels. A lang directory nested deeper than 64 levels, which a symbolic-link cycle also causes, is `Error::DepthExceeded`; PHP follows links without a limit.
-- **The template syntax is oxblade's.** `@translations(None)`, `@translations(["en"], { only: ["auth"] })` and `@translations(["en"], only: ["auth"])` replace PHP's `null` and `['only' => …]`, which do not compile in oxblade. `blade:check` reports the directive as `unchecked`: oxblade has no checker signature for an inline directive of a package. That does not fail the check and does not validate the arguments.
+- **The template syntax is oxblade's.** `@translations(None)`, `@translations(["en"], { only: ["auth"] })` and `@translations(["en"], only: ["auth"])` replace PHP's `null` and `['only' => …]`, which do not compile in oxblade. `blade:check` checks the arguments against the directive's signature.
 - **Additional JSON paths come from the config**, `MaticeConfig::json_paths`. PHP reads them from the translator's loader (`Lang::addJsonPath`), which Laravel for Rust does not have.
 
 Known limits: an integer `-0` in a JSON file prints `-0` where PHP prints `0` (the JSON parser keeps negative zero as a float); a translation set larger than oxblade's output budget (8 MiB by default) fails the render, where PHP has no limit; the items of a locale list must be strings or integers.
@@ -131,7 +131,7 @@ The settings are the `MaticeConfig` section, with PHP's keys and defaults: `lang
 The `blade` feature is tested with oxblade 0.3, and the `laravel` feature with laravel-rust 0.2 and oxblade-laravel 0.3. The `Matice` object is checked against the npm package `matice` 1.2.0 by `conformance/js/verify.mjs`.
 
 <!-- kit:counts -->
-58 tests · 215 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
+59 tests · 215 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

@@ -56,7 +56,7 @@ core = true
 id = "directive.options"
 upstream = "@translations($locales, ['only' => …, 'except' => …])"
 status = "covered"
-tests = ["crates/oxblade-matice/tests/blade.rs::matches_pinned_php", "conformance/cases/directive.json#options-labeled", "conformance/cases/directive.json#options-from-view-data"]
+tests = ["crates/oxblade-matice/tests/blade.rs::matches_pinned_php", "conformance/cases/directive.json#options-labeled", "conformance/cases/directive.json#options-from-view-data", "crates/oxblade-matice/tests/laravel.rs::blade_check_holds_the_arguments_to_the_signature"]
 core = true
 
 [[ability]]

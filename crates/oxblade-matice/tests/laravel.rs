@@ -259,3 +259,68 @@ async fn the_provider_s_defaults_follow_the_base_path() {
             .exists()
     );
 }
+
+/// An application with the providers and the views given, under a temporary base path.
+fn application_with_views(views: &[(&str, &str)]) -> (tempfile::TempDir, Application) {
+    let base = tempfile::tempdir().expect("a temporary directory");
+    plant("shop", base.path(), false);
+    std::fs::create_dir_all(base.path().join("resources/views")).expect("a views folder");
+    for (name, template) in views {
+        std::fs::write(
+            base.path()
+                .join("resources/views")
+                .join(format!("{name}.blade.html")),
+            template,
+        )
+        .expect("a view");
+    }
+    let application = Application::configure()
+        .for_testing(base.path())
+        .with_providers(|providers| {
+            providers.add(BladeServiceProvider::new(|_| BladeEngine::new()));
+            providers.add(MaticeServiceProvider::new());
+        })
+        .create();
+    (base, application)
+}
+
+#[tokio::test]
+async fn blade_check_holds_the_arguments_to_the_signature() {
+    let (_base, application) = application_with_views(&[
+        (
+            "good",
+            "@translations\n@translations([\"fr\"], only: [\"auth\"], except: \"admin\")",
+        ),
+        ("bad", "@translations(5)\n@translations([\"en\"], 7)"),
+    ]);
+    application
+        .boot()
+        .await
+        .map_err(|error| error.to_string())
+        .expect("booted");
+    let output = application
+        .command("blade:check")
+        .await
+        .assert_failed()
+        .output()
+        .to_owned();
+    assert!(output.contains("bad.blade.html"), "{output}");
+    assert!(!output.contains("good.blade.html"), "{output}");
+    assert!(output.contains("argument-type"), "{output}");
+    assert!(output.contains("2 errors, 0 warnings, 0 unchecked"), "{output}");
+
+    let (_base, application) = application_with_views(&[(
+        "good",
+        "@translations([\"fr\"], only: [\"auth\"], except: \"admin\")",
+    )]);
+    application
+        .boot()
+        .await
+        .map_err(|error| error.to_string())
+        .expect("booted");
+    application
+        .command("blade:check")
+        .await
+        .assert_successful()
+        .assert_output_contains("Checked 1 Blade templates");
+}

@@ -198,8 +198,7 @@ Writes a comment header, `Matice::generate(null, false, false, ! --no-export)` a
 15. **Rejected values**: a JSON object key `__proto__` (in an object literal it sets the prototype instead of
     creating a property); a number out of range such as `1e400` (PHP prints `translations: ` and nothing);
     nesting deeper than 128 levels, the JSON parser's limit (PHP: 512).
-16. **`@translations` is `unchecked` in `blade:check`**: oxblade 0.3 has no checker signature for an inline
-    function directive. That does not fail the check and does not validate the arguments.
+16. **`blade:check` checks the arguments.** The directive is registered with a signature through `directive_fn_with_signature` (oxblade 0.3): a number where the locales should be is an `argument-type` error.
 17. **Known limits**: a JSON integer `-0` prints `-0` where PHP prints `0` (the JSON parser keeps
     negative zero as a float); a translation set larger than oxblade's output budget (8 MiB) fails the
     render; items of a locale list must be strings.

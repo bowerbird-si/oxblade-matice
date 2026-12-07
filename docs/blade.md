@@ -85,7 +85,13 @@ A plain-text view has no place for a script element. There `@translations` is a 
 
 ## The checker
 
-`blade:check` reports `@translations` as unchecked: oxblade has no checker signature for an inline directive of a package. That does not fail the check, and it does not validate the arguments; a wrong argument is a render error.
+`blade:check` checks the arguments against the directive's signature. The locales are a string, a list of strings or a map, or `None`; the options are a map, a string or a list of strings. A number where the locales should be is an error the checker reports:
+
+```text
+error[argument-type]: expected Option<String | List<String> | Map<String, Any>>, found Int
+  --> resources/views/page.blade.html:1:15
+1 | @translations(5)
+```
 
 ## Next
 

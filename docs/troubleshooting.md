@@ -25,9 +25,9 @@ In production the directive reads the generated file, not `lang/`. Run `matice:g
 
 The helper did not load, or it loaded before `Matice` existed. Put `@translations` before the application's script. When the translations come from the generated file, assign it to the global first: `window.Matice = Matice`. And load `matice` through a bundler: `dist/matice.min.js` defines no global.
 
-## `blade:check` reports `@translations` as unchecked
+## `blade:check` reports `argument-type` for `@translations`
 
-oxblade has no checker signature for a package's inline directive. The report does not fail the check, and it does not validate the arguments. A wrong argument is a render error with an `InvalidArgument` cause.
+The checker holds the arguments to the directive's signature: the locales are a string, a list of strings or a map, or `None`; the options are a map, a string or a list of strings. See [The directive](blade.md) for the arguments.
 
 ## A number prints differently
 
