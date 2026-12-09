@@ -6,6 +6,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
 ### Added
 
 - `Matice`: loading a lang directory, filtering it with `only` and `except`, and writing the `Matice` object as HTML or JavaScript (`generate`, `generate_from_blade`, `generate_file`, `translations`, `list`).

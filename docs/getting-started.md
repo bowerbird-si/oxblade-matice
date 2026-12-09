@@ -12,11 +12,11 @@ The lowest releases that compile are oxblade 0.5.0 and oxblade-laravel 0.5.0; CI
 
 ## Install
 
-The crate is not released yet. Install it from Git until the first release:
+The crate is on crates.io:
 
 ```toml
 [dependencies]
-oxblade-matice = { git = "https://github.com/bowerbird-si/oxblade-matice" }
+oxblade-matice = "0.1"
 # The quick start builds its lang directory in a temporary folder.
 tempfile = "3"
 ```
@@ -24,7 +24,7 @@ tempfile = "3"
 The `laravel` feature is off by default. Add it for the service provider and the command; it turns on `blade` too:
 
 ```toml
-oxblade-matice = { git = "https://github.com/bowerbird-si/oxblade-matice", features = ["laravel"] }
+oxblade-matice = { version = "0.1", features = ["laravel"] }
 ```
 
 ## A first object

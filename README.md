@@ -1,20 +1,20 @@
 # oxblade-matice
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-matice/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-matice/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/oxblade-matice/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20223%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-matice/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-matice/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-matice?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-matice) [![docs.rs](https://img.shields.io/docsrs/oxblade-matice?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-matice) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20223%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Rust port of [`genl/matice`](https://github.com/GENL/matice): Laravel translations for JavaScript, from an `@translations` directive for [oxblade](https://github.com/bowerbird-si/oxblade) or a generated file for a bundler.
 
 The crate reads an application's `lang` directory and writes a `Matice` object with the locale, the fallback locale and the translations as JSON. In the browser, the [`matice`](https://www.npmjs.com/package/matice) npm package reads that object and gives you `trans`, `__` and `transChoice`. Output is tested against fixtures that PHP itself generates.
 
-**Status:** in development, not released yet. Install it from Git until the first release.
+**Status:** alpha. Community package, not affiliated with Laravel.
 
 ## Quick start
 
 ```toml
 [dependencies]
-oxblade-matice = { git = "https://github.com/bowerbird-si/oxblade-matice" }
+oxblade-matice = "0.1"
 # The example builds its lang directory in a temporary folder.
 tempfile = "3"
 ```
@@ -123,7 +123,7 @@ The crate has two layers on top of the loader and generator:
 For the generator alone, turn the default off:
 
 ```toml
-oxblade-matice = { git = "https://github.com/bowerbird-si/oxblade-matice", default-features = false }
+oxblade-matice = { version = "0.1", default-features = false }
 ```
 
 The settings are the `MaticeConfig` section, with PHP's keys and defaults: `lang_directory`, `use_generated_translations_file_in_prod`, `generate_translations_path`, `only`, `except`, and `json_paths` for PHP's `Lang::addJsonPath()`. The [guide](docs/index.md) covers each part: the files the crate reads, the directive, filtering, the generated file, the JavaScript, and the provider.
