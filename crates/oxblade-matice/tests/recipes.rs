@@ -1,6 +1,8 @@
 //! The code of the cookbook recipes (docs/cookbook.md), as tests.
 // Test code: a failed expectation is the test's failure.
 #![allow(clippy::expect_used, clippy::unwrap_used)]
+// Most recipes register the provider: the file needs the `laravel` feature, as tests/laravel.rs does.
+#![cfg(feature = "laravel")]
 mod common;
 
 use std::sync::Arc;

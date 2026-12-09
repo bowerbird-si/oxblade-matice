@@ -8,6 +8,8 @@ This page installs oxblade-matice, prints a first `Matice` object and registers 
 - For the directive, [oxblade](https://oss.bowerbird.si/oxblade/) 0.5.
 - For the service provider and the command, [Laravel for Rust](https://laravel.com/rust) 0.2 with [oxblade-laravel](https://oss.bowerbird.si/oxblade/) 0.5.
 
+The lowest releases that compile are oxblade 0.5.0 and oxblade-laravel 0.5.0; CI tests 0.5.1. The crate enables only oxblade's `check` feature on its own; the `laravel` feature brings the rest through oxblade-laravel.
+
 ## Install
 
 The crate is not released yet. Install it from Git until the first release:

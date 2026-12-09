@@ -117,8 +117,8 @@ The crate has two layers on top of the loader and generator:
 
 | Feature | Default | Adds |
 | --- | --- | --- |
-| `blade` | yes | `blade::register`: the `@translations` directive, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.3 |
-| `laravel` | no | `MaticeServiceProvider` and `matice:generate`, for Laravel for Rust 0.2 with oxblade-laravel 0.3; turns on `blade` |
+| `blade` | yes | `blade::register`: the `@translations` directive, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.5 |
+| `laravel` | no | `MaticeServiceProvider` and `matice:generate`, for Laravel for Rust 0.2 with oxblade-laravel 0.5; turns on `blade` |
 
 For the generator alone, turn the default off:
 
@@ -136,7 +136,7 @@ The settings are the `MaticeConfig` section, with PHP's keys and defaults: `lang
 | `oxblade-matice` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-The `blade` feature is tested with oxblade 0.3, and the `laravel` feature with laravel-rust 0.2 and oxblade-laravel 0.3. The `Matice` object is checked against the npm package `matice` 1.2.0 by `conformance/js/verify.mjs`.
+The `blade` feature is tested with oxblade 0.5 (0.5.0 is the lowest release that compiles), and the `laravel` feature with laravel-rust 0.2 and oxblade-laravel 0.5. The `Matice` object is checked against the npm package `matice` 1.2.0 by `conformance/js/verify.mjs`.
 
 <!-- kit:counts -->
 69 tests · 223 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
