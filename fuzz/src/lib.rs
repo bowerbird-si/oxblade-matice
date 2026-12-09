@@ -109,6 +109,18 @@ pub fn json_of(data: &[u8]) -> Option<String> {
         })
 }
 
+/// Whether an object in `value` has a `__proto__` key. A key that only contains that text is an
+/// ordinary property.
+pub fn has_proto_key(value: &serde_json::Value) -> bool {
+    match value {
+        serde_json::Value::Object(fields) => {
+            fields.contains_key("__proto__") || fields.values().any(has_proto_key)
+        }
+        serde_json::Value::Array(items) => items.iter().any(has_proto_key),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

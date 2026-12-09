@@ -23,9 +23,8 @@ fuzz_target!(|data: &[u8]| {
         assert!(!has_markup_opener(script_body(&html)), "{html}");
         let body = script_body(&html);
         let json = body
-            .split("translations: ")
-            .nth(1)
-            .and_then(|rest| rest.split("\n}").next())
+            .rsplit_once("\n  translations: ")
+            .and_then(|(_, json)| json.rsplit_once("\n}").map(|(json, _)| json))
             .expect("the object");
         serde_json::from_str::<serde_json::Value>(json).expect("the file was written again as JSON");
     }

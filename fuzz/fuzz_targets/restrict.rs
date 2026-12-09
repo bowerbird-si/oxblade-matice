@@ -33,6 +33,6 @@ fuzz_target!(|data: &[u8]| {
         return;
     };
     let json = translations.to_json();
-    serde_json::from_str::<serde_json::Value>(&json).expect("JSON");
-    assert!(!json.contains("__proto__"));
+    let value: serde_json::Value = serde_json::from_str(&json).expect("JSON");
+    assert!(!oxblade_matice_fuzz::has_proto_key(&value));
 });

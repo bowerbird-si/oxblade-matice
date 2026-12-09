@@ -21,10 +21,11 @@ fuzz_target!(|data: &[u8]| {
     let body = script_body(&html);
     assert!(!body.is_empty());
     assert!(!has_markup_opener(body), "{body}");
+    // Neither a locale literal nor JSON holds a line break, so the start of the last line names
+    // the object, whatever the text before it says.
     let json = body
-        .split("translations: ")
-        .nth(1)
-        .and_then(|rest| rest.strip_suffix("\n}\n;\n"))
+        .rsplit_once("\n  translations: ")
+        .and_then(|(_, json)| json.strip_suffix("\n}\n;\n"))
         .expect("the object");
     serde_json::from_str::<serde_json::Value>(json).expect("JSON");
     let literal_end = body.find(",\n  fallbackLocale: ").expect("the locale literal");
