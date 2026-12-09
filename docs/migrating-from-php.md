@@ -67,12 +67,16 @@ Each item is a row of `parity.toml` with the status `diverged`.
 6. **`<!--` and `<script` are written `\u003C` in translations.** In PHP's output those two sequences together stop the script element from ending. [Security](security.md) shows it.
 7. **The generated file is read back, never inlined.** The port parses the file and writes its data again through its own encoder. A file in another form is ignored with a warning. PHP inlines any bytes.
 8. **Only the trailing `export {Matice}` is removed.** PHP also removes the text `export {Matice}` inside translations.
-9. **The file is written at the first render, not at compile time.** A view that is only compiled writes no file. The header of the file names `cargo run -- matice:generate`.
-10. **Some values are refused.** A `__proto__` key, a number that is not finite and nesting over 128 levels are errors; PHP writes the first, prints nothing for the second and decodes up to 512 levels.
-11. **The helper is the npm package.** It is unchanged and is loaded through a bundler. The CDN bundle of the PHP package's README defines no global.
+9. **The file is written at the first render, not at compile time.** A view that is only compiled writes no file. The file is written with the application's locale, where PHP writes the locale of the request that compiled the view; each page is written in its request's locale. The header of the file names `cargo run -- matice:generate`.
+10. **A page or a call that selects locales or sets filters does not use the generated file.** PHP returns the file whatever was asked for, so a filter or an unknown locale was ignored once the file existed.
+11. **Some values are refused.** A `__proto__` key, a folder or a file named `__proto__`, an `only` path with such a segment or with more than 64 segments, a number that is not finite and nesting over 128 levels are errors; PHP writes the first, builds the others, prints nothing for the number and decodes up to 512 levels.
+12. **Symbolic links below the lang directory are refused.** PHP follows them; a language pack could add translations from a file outside the directory.
+13. **One load is bounded.** At most 32 MiB of JSON and 200000 entries, and every folder is read once.
+14. **A namespace with a slash is a locale and a path below it.** With a locale named `en.admin`, PHP's `except: ["en/admin"]` removed that locale and kept the group.
+15. **The helper is the npm package.** It is unchanged and is loaded through a bundler. The CDN bundle of the PHP package's README defines no global.
 
-Two known limits: an integer `-0` in a JSON file prints `-0` where PHP prints `0`, and a translation set larger than oxblade's output budget (8 MiB) fails the render.
+A known limit: an integer `-0` in a JSON file prints `-0` where PHP prints `0`.
 
 ## Check the result
 
-The conformance cases of the repository are PHP's answers for 215 inputs. The port matches each one, except the cases whose id starts with `diff-`, which are the differences above.
+The conformance cases of the repository are PHP's answers for 223 inputs. The port matches each one, except the cases whose id starts with `diff-`, which are the differences above.

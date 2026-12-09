@@ -521,9 +521,9 @@ dependencies = [
 
 [[package]]
 name = "comrak"
-version = "0.57.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5ef59c72b988dfc7c73ec58ec0dc50f95dd87d7f1f39f428902bc379cea8507"
+checksum = "dc179d5a9febc067dc026c37f750662d63cafa8f35ebe6ff797acb44d38e195f"
 dependencies = [
  "caseless",
  "entities",
@@ -1893,14 +1893,15 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-format-core"
-version = "0.1.1"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c18a0acd4dabde6015e80a9539bc63971f553b1eed744146b27fdb01fccb6ca4"
+checksum = "dacc8ddc9c2d288f6ebff113732dd828c5dde9a910262d303e8ae0c5e4890d4e"
 dependencies = [
  "comrak",
  "getrandom 0.4.3",
  "jiff 1.1.0",
  "pcre2",
+ "regex",
 ]
 
 [[package]]
@@ -2432,9 +2433,9 @@ checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
 
 [[package]]
 name = "oxblade"
-version = "0.3.4"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "590ed3ba6cf1c711671e97674003f7b8d9e98b6c2dfd5634482955d90ca3a42b"
+checksum = "919672f5eb91fd020737ab9b389b648e70229212c270fe0693d4aa5fc1acd7d7"
 dependencies = [
  "blake3",
  "indexmap",
@@ -2442,15 +2443,18 @@ dependencies = [
  "jiff 1.1.0",
  "laravel-rust-format-core",
  "oxblade-macros",
+ "pcre2",
+ "regex",
  "serde",
  "serde_json",
+ "xxhash-rust",
 ]
 
 [[package]]
 name = "oxblade-laravel"
-version = "0.3.4"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6965131defb1e52affb55dad66e34fb43e432ce32b67a357fa2996f91a84c9f"
+checksum = "955df5f5f1366a8a7a29db8db81a5ef1b605709b5684f2c22c3ac169bc7b9d75"
 dependencies = [
  "axum",
  "blake3",
@@ -2465,9 +2469,9 @@ dependencies = [
 
 [[package]]
 name = "oxblade-macros"
-version = "0.3.4"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8820361b5a67b589dadbcdd2bf95115fd49503507ae7f9b1b982e76faf76db5c"
+checksum = "2801a0a3deb9ab1827fc63189f03855efd9c55af2be333c188f570a3876df124"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -4134,6 +4138,12 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+
+[[package]]
+name = "xxhash-rust"
+version = "0.8.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "40de123dbb523ebcc00d61ec01840ad192578afc378d859f3429caa38308fad5"
 
 [[package]]
 name = "yoke"

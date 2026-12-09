@@ -147,11 +147,9 @@ fn the_directive_without_laravel() {
     )
     .expect("registered")
     .build();
-    let request = RequestContext {
-        locale: Some("fr".into()),
-        environment: "local".into(),
-        ..RequestContext::default()
-    };
+    let request = RequestContext::default()
+        .with_locale("fr")
+        .with_environment("local");
     let html = environment
         .render_layers("page", [Default::default()], &request, None)
         .expect("rendered");

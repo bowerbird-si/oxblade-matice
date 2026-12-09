@@ -72,13 +72,7 @@ fn check(
 
 #[test]
 fn list_is_the_unfiltered_tree() {
-    for id in [
-        "all-locales",
-        "tree-shop",
-        "tree-shapes",
-        "tree-quirks",
-        "tree-symlinks",
-    ] {
+    for id in ["all-locales", "tree-shop", "tree-shapes", "tree-quirks"] {
         let case = cases("translations")
             .into_iter()
             .find(|case| case["id"] == id)
@@ -123,4 +117,33 @@ fn an_unknown_locale_and_a_missing_directory_name_their_cause() {
             path: base.path().join("lang")
         })
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_below_the_lang_directory_is_refused_not_followed() {
+    let case = serde_json::json!({"id": "ad-hoc", "tree": "shop"});
+    let base = setup(&case);
+    let outside = base.path().join("outside");
+    std::fs::create_dir_all(&outside).expect("a folder");
+    std::fs::write(outside.join("admin.json"), r#"{"secret":"outside"}"#).expect("written");
+    let at = |name: &str| base.path().join("lang").join(name);
+    let link = std::os::unix::fs::symlink;
+    // A JSON file, a file of the tree the link is named after.
+    link("../../outside/admin.json", at("en/admin.json")).expect("a link");
+    let generator = matice(&case, base.path());
+    assert_eq!(
+        generator.list(),
+        Err(Error::Symlink {
+            path: at("en/admin.json")
+        })
+    );
+    std::fs::remove_file(at("en/admin.json")).expect("removed");
+    // The lang directory itself may be a link: a deployment's `current` folder is one.
+    let real = base.path().join("real-lang");
+    std::fs::rename(at(""), &real).expect("moved");
+    link("real-lang", base.path().join("lang")).expect("a link");
+    assert!(generator.list().expect("loaded").get("en").is_some());
+    let json = generator.list().expect("loaded").to_json();
+    assert!(!json.contains("outside"), "{json}");
 }

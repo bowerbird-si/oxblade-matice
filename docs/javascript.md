@@ -48,7 +48,7 @@ trans("greet.me"); // "Bonjour!" when the locale is fr
 When the translations come from the generated file instead, import the file and assign it to the global before the helper runs. The file's `Matice` is a module binding; the helper looks for a global:
 
 ```js
-import Matice from "./matice_translations.js";
+import { Matice } from "./matice_translations.js";
 import { trans } from "matice";
 
 window.Matice = Matice;

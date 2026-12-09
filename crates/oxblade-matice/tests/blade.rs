@@ -31,7 +31,7 @@ fn matches_pinned_php() {
             difference.is_some(),
             "{id}: a difference is recorded for `diff-` cases only"
         );
-        if let Err(failure) = render(case, php, difference.as_ref()) {
+        if let Err(failure) = render(case, php, difference.as_ref(), &fixtures) {
             failures.push(failure);
         }
     }
@@ -44,7 +44,7 @@ fn matches_pinned_php() {
     );
 }
 
-fn render(case: &Json, php: &Json, difference: Option<&Json>) -> Result<(), String> {
+fn render(case: &Json, php: &Json, difference: Option<&Json>, fixtures: &[Json]) -> Result<(), String> {
     let id = case["id"].as_str().unwrap_or_default();
     let base = setup(case);
     let matice = Arc::new(matice(case, base.path()));
@@ -67,10 +67,11 @@ fn render(case: &Json, php: &Json, difference: Option<&Json>) -> Result<(), Stri
                         .collect()
                 })
                 .unwrap_or_default();
-            let context = RequestContext {
-                environment: case["app"]["env"].as_str().unwrap_or("local").to_owned(),
-                locale: request["locale"].as_str().map(str::to_owned),
-                ..RequestContext::default()
+            let context = RequestContext::default()
+                .with_environment(case["app"]["env"].as_str().unwrap_or("local").to_owned());
+            let context = match request["locale"].as_str() {
+                Some(locale) => context.with_locale(locale),
+                None => context,
             };
             let template = request["oxblade"]
                 .as_str()
@@ -103,7 +104,7 @@ fn render(case: &Json, php: &Json, difference: Option<&Json>) -> Result<(), Stri
         return failure;
     }
     let file = std::fs::read_to_string(&matice.config().generate_translations_path).ok();
-    check_output(id, &html, file.as_deref(), php, difference)
+    check_output(id, &html, file.as_deref(), php, difference, fixtures)
 }
 
 /// The port's HTML and generated file against PHP's, with this crate's header line and the
@@ -114,6 +115,7 @@ fn check_output(
     file: Option<&str>,
     php: &Json,
     difference: Option<&Json>,
+    fixtures: &[Json],
 ) -> Result<(), String> {
     if php["kind"] == "error" {
         return Err(format!(
@@ -122,12 +124,25 @@ fn check_output(
             html
         ));
     }
-    let (php_html, php_file) = match difference.filter(|entry| entry.get("out").is_some()) {
-        Some(entry) => (
+    // `out` replaces PHP's pages and file; `html_same_as` names the case whose pages the port's
+    // equal; otherwise the rewrites below apply to PHP's own output.
+    let (php_html, php_file) = match difference {
+        Some(entry) if entry.get("out").is_some() => (
             entry["out"]["html"].as_array().expect("html").clone(),
             entry["out"]["file"].as_str(),
         ),
-        None => (
+        Some(entry) if entry.get("html_same_as").is_some() => {
+            let other = entry["html_same_as"].as_str().expect("a case id");
+            let pages = fixtures
+                .iter()
+                .find(|fixture| fixture["id"] == other)
+                .unwrap_or_else(|| panic!("{id}: no case {other}"))["out"]["html"]
+                .as_array()
+                .expect("html")
+                .clone();
+            (pages, php["out"]["file"].as_str())
+        }
+        _ => (
             php["out"]["html"].as_array().expect("html").clone(),
             php["out"]["file"].as_str(),
         ),
@@ -144,7 +159,7 @@ fn check_output(
         ));
     }
     for (index, (actual, php_page)) in html.iter().zip(&php_html).enumerate() {
-        let expected = expected(php_page, difference)?;
+        let expected = expected_for(php_page, difference, "html")?;
         if actual.as_str() != expected {
             return Err(format!(
                 "{id}, request {index}:\n  PHP:  {expected}\n  port: {actual}"
@@ -154,7 +169,7 @@ fn check_output(
     match (file, php_file) {
         (None, None) => Ok(()),
         (Some(actual), Some(php)) => {
-            let expected_file = expected(php, difference)?;
+            let expected_file = expected_for(php, difference, "file")?;
             if actual == expected_file {
                 Ok(())
             } else {
@@ -178,10 +193,12 @@ fn check_render_error(
     base: &std::path::Path,
     difference: Option<&Json>,
 ) -> Result<(), String> {
-    assert_eq!(
-        php["kind"], "error",
-        "{id}: the port failed where PHP did not: {message}"
-    );
+    if difference.is_none() {
+        assert_eq!(
+            php["kind"], "error",
+            "{id}: the port failed where PHP did not: {message}"
+        );
+    }
     assert!(message.starts_with("@translations: "), "{id}: {message}");
     let message = message.trim_start_matches("@translations: ").to_owned();
     let variant = match difference {

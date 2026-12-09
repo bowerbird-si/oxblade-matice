@@ -17,7 +17,6 @@
     {"id": "tree-quirks", "tree": "quirks"},
     {"id": "diff-tree-neg-zero", "tree": "neg-zero"},
     {"id": "tree-empty", "tree": "empty"},
-    {"id": "tree-symlinks", "tree": "symlink"},
     {"id": "tree-upstream-js-test", "tree": "js-test"},
     {"id": "tree-upstream-js-test-fr", "tree": "js-test", "locales": ["fr"]},
     {"id": "json-paths-none", "tree": "basic"},
@@ -100,6 +99,12 @@
     {"id": "diff-proto-key-nested", "tree": "proto-nested"},
     {"id": "diff-deep-nesting", "tree": "deep"},
     {"id": "diff-negative-zero-integer", "tree": "neg-zero"},
-    {"id": "diff-script-openers", "tree": "openers"}
+    {"id": "diff-script-openers", "tree": "openers"},
+    {"id": "options-only-overlapping-paths", "tree": "shop", "locales": [], "options": {"only": ["en/auth/failed", "en/auth/failed/deeper"]}},
+    {"id": "diff-tree-symlinks", "tree": "symlink"},
+    {"id": "diff-except-qualified-namespace", "tree": "collision", "locales": [], "options": {"except": ["en/admin"]}},
+    {"id": "diff-only-qualified-namespace", "tree": "collision", "locales": [], "options": {"only": ["en/admin"]}},
+    {"id": "diff-proto-folder-name", "tree": "proto-name"},
+    {"id": "diff-options-only-proto", "tree": "shop", "locales": [], "options": {"only": ["__proto__"]}}
   ]
 }

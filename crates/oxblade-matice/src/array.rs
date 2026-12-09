@@ -187,41 +187,80 @@ pub(crate) fn from_json(json: &serde_json::Value, path: &std::path::Path) -> Res
     }
 }
 
+/// Whether a tree holds a `__proto__` key, wherever it came from: a JSON file, a folder or file
+/// name, or a path of `only`. Walks with a stack, whatever the depth.
+pub(crate) fn has_reserved_key(root: &Array) -> bool {
+    let mut stack = vec![root];
+    while let Some(entries) = stack.pop() {
+        for (key, value) in entries {
+            if matches!(key, Key::Str(text) if text == "__proto__") {
+                return true;
+            }
+            if let Value::Array(inner) = value {
+                stack.push(inner);
+            }
+        }
+    }
+    false
+}
+
 /// Laravel's `Arr::get($array, $key)`: the exact key first, then the dot path. `None` is PHP's
 /// `null` default.
 pub(crate) fn arr_get<'a>(root: &'a Array, path: &str) -> Option<&'a Value> {
-    if let Some(value) = get(root, path) {
-        return Some(value);
-    }
-    let segments: Vec<&str> = path.split('.').collect();
-    let mut node = root;
-    for (index, segment) in segments.iter().enumerate() {
-        let found = get(node, segment)?;
-        if index + 1 == segments.len() {
-            return Some(found);
-        }
-        node = match found {
-            Value::Array(entries) => entries,
-            _ => return None,
-        };
-    }
-    None
+    get(root, path).or_else(|| walk(root, &dot_segments(path)))
 }
 
 /// Laravel's `Arr::set($array, $key, $value)`: always walks the dot path and replaces a parent
 /// that is missing, `null` or not an array with a new array.
 pub(crate) fn arr_set(root: &mut Array, path: &str, value: Value) {
-    let segments: Vec<&str> = path.split('.').collect();
+    set_path(root, &dot_segments(path), value)
+}
+
+/// Laravel's `Arr::forget($array, $key)`: the exact key first, then the dot path. Integer keys
+/// keep their gaps.
+pub(crate) fn arr_forget(root: &mut Array, path: &str) {
+    if !remove(root, path) {
+        forget_path(root, &dot_segments(path));
+    }
+}
+
+fn dot_segments(path: &str) -> Vec<String> {
+    path.split('.').map(str::to_owned).collect()
+}
+
+/// `Arr::get` along known segments, without the exact-key shortcut a dot path has at the root.
+pub(crate) fn walk<'a>(root: &'a Array, segments: &[String]) -> Option<&'a Value> {
+    let (last, parents) = segments.split_last()?;
+    let mut node = root;
+    for segment in parents {
+        node = match get(node, segment)? {
+            Value::Array(entries) => entries,
+            _ => return None,
+        };
+    }
+    get(node, last)
+}
+
+/// `Arr::set` along known segments: a parent that is missing, `null` or not an array becomes a
+/// new array.
+pub(crate) fn set_path(root: &mut Array, segments: &[String], value: Value) {
     let Some((last, parents)) = segments.split_last() else {
         return;
     };
     let mut node = root;
     for segment in parents {
-        if !isset(node, segment) {
-            insert(node, segment, Value::Array(Vec::new()));
+        let index = match position(node, segment) {
+            Some(index) => index,
+            None => {
+                node.push((key(segment), Value::Array(Vec::new())));
+                node.len() - 1
+            }
+        };
+        if !matches!(node[index].1, Value::Array(_)) {
+            node[index].1 = Value::Array(Vec::new());
         }
-        node = match get_mut(node, segment) {
-            Some(Value::Array(entries)) => entries,
+        node = match &mut node[index].1 {
+            Value::Array(entries) => entries,
             _ => return,
         };
     }
@@ -236,13 +275,8 @@ fn get_mut<'a>(entries: &'a mut Array, text: &str) -> Option<&'a mut Value> {
         .map(|(_, value)| value)
 }
 
-/// Laravel's `Arr::forget($array, $key)`: the exact key first, then the dot path. Integer keys
-/// keep their gaps.
-pub(crate) fn arr_forget(root: &mut Array, path: &str) {
-    if remove(root, path) {
-        return;
-    }
-    let segments: Vec<&str> = path.split('.').collect();
+/// `Arr::forget` along known segments: stops at a parent that is missing or `null`.
+pub(crate) fn forget_path(root: &mut Array, segments: &[String]) {
     let Some((last, parents)) = segments.split_last() else {
         return;
     };

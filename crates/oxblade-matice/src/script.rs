@@ -2,6 +2,7 @@
 //! the generated file, and the string literals and sequences that have to be escaped inside a
 //! script element.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use crate::array::{self, Array, Value};
@@ -83,14 +84,15 @@ pub(crate) struct GeneratedFile {
 }
 
 impl GeneratedFile {
-    /// The header and the object without its export statement, followed by what PHP leaves after
-    /// removing the statement: two line feeds when the file had it, one when it did not. The
-    /// header is this crate's, whatever wrote the file.
-    pub fn body(&self) -> String {
+    /// The header and the object without its export statement, followed by what PHP leaves
+    /// after removing the statement: two line feeds when the file had it, one when it did not.
+    /// The header is this crate's, whatever wrote the file; the locale is the one given, for a
+    /// response in that locale, with the file's data and fallback locale.
+    pub fn body_in(&self, locale: &str) -> String {
         let mut out = String::with_capacity(HEADER.len() + 128);
         out.push_str(HEADER);
         out.push_str(&object(
-            &self.locale,
+            locale,
             &self.fallback_locale,
             &json(&self.translations),
             false,
@@ -154,7 +156,8 @@ pub(crate) fn parse_generated_file(bytes: &[u8], path: &Path) -> Result<Generate
 
 /// A JavaScript string literal in single quotes for a locale. PHP writes the locale between
 /// single quotes as it is. Here `'`, `\`, a line break, both line separators and every `<` are
-/// escaped, so a locale cannot end the string, end the script element, or start markup.
+/// escaped, so a locale cannot end the string, end the script element, or start markup; every
+/// other control character is escaped too, so the file this crate writes always reads back.
 pub(crate) fn literal(text: &str) -> String {
     let mut out = String::with_capacity(text.len() + 2);
     out.push('\'');
@@ -167,6 +170,9 @@ pub(crate) fn literal(text: &str) -> String {
             '\u{2028}' => out.push_str("\\u2028"),
             '\u{2029}' => out.push_str("\\u2029"),
             '<' => out.push_str("\\u003C"),
+            control if (control as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04X}", control as u32);
+            }
             _ => out.push(character),
         }
     }
@@ -208,7 +214,10 @@ fn literal_value(text: &str) -> Option<(String, &str)> {
                         match (characters.next(), characters.next()) {
                             (Some((_, '\\')), Some((_, 'u'))) => {
                                 let low = hex(&mut characters, 4)?;
-                                char::from_u32(0x10000 + ((unit - 0xd800) << 10) + (low.checked_sub(0xdc00)?))
+                                if !(0xdc00..=0xdfff).contains(&low) {
+                                    return None;
+                                }
+                                char::from_u32(0x10000 + ((unit - 0xd800) << 10) + (low - 0xdc00))
                             }
                             _ => None,
                         }
@@ -289,7 +298,7 @@ mod tests {
         assert!(plain.ends_with("}\n\n"));
         let parsed = parse_generated_file(plain.as_bytes(), Path::new("<file>")).expect("valid");
         assert!(!parsed.has_export);
-        assert!(parsed.body().ends_with("}\n\n"));
+        assert!(parsed.body_in(&parsed.locale).ends_with("}\n\n"));
     }
 
     #[test]
@@ -299,7 +308,7 @@ mod tests {
         assert_eq!(parsed.locale, "de");
         assert!(parsed.has_export);
         assert_eq!(
-            parsed.body(),
+            parsed.body_in(&parsed.locale),
             format!(
                 "{HEADER}const Matice = {{\n  locale: 'de',\n  fallbackLocale: 'en',\n  translations: {{\"en\":{{\"a\":\"\\u003Cscript>\",\"b\":\"<\\/script>\"}}}}\n}}\n\n\n"
             )
@@ -343,6 +352,8 @@ mod tests {
         assert_eq!(literal("en'x"), "'en\\'x'");
         assert_eq!(literal("</script><script>"), "'\\u003C/script>\\u003Cscript>'");
         assert_eq!(literal("<!--"), "'\\u003C!--'");
+        assert_eq!(literal("en\tx"), "'en\\u0009x'");
+        assert_eq!(literal("a\u{0}b\u{1f}c"), "'a\\u0000b\\u001Fc'");
         let text = "a'b\\c</script>\n\u{1f600}";
         assert_eq!(literal_value(&literal(text)), Some((text.to_owned(), "")));
         assert_eq!(
@@ -351,5 +362,24 @@ mod tests {
         );
         assert_eq!(literal_value("'\u{2028}'"), None);
         assert_eq!(literal_value("'\\ud83d'"), None);
+        assert_eq!(literal_value("'\\ud83d\\ue000'"), None);
+    }
+
+    #[test]
+    fn every_control_character_in_a_locale_reads_back() {
+        let text = "\u{0}\u{1}\t\u{b}\u{c}\u{1f}'\\<\n\r\u{2028}";
+        let parsed = parse_generated_file(
+            generated_file(text, "en\u{0}", "[]", true).as_bytes(),
+            Path::new("<file>"),
+        )
+        .expect("valid");
+        assert_eq!(
+            (parsed.locale.as_str(), parsed.fallback_locale.as_str()),
+            (text, "en\u{0}")
+        );
+        assert_eq!(
+            parsed.body_in(&parsed.locale),
+            generated_file(text, "en\u{0}", "[]", true).replace(EXPORT_STATEMENT, "")
+        );
     }
 }

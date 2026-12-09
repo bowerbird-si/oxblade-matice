@@ -63,13 +63,13 @@ pub fn register<L: Loader>(
             })?;
             let request = matice.in_locale(context.request().locale.as_deref().unwrap_or(matice.locale()));
             // PHP compiles the directive with the cache flag on in production, and writes the
-            // generated file at compile time when it is missing, with the locale of the request that
-            // compiled the view. oxblade has no compile hook: the first render that needs the file
-            // writes it, with that request's locale.
+            // generated file at compile time when it is missing, with the locale of the request
+            // that compiled the view. oxblade has no compile hook: the first render that needs the
+            // file writes it, with the application's locale: every request shares this file.
             let use_cache = request.config().use_generated_translations_file_in_prod
                 && context.request().environment == "production";
             if use_cache {
-                request.ensure_generated_file();
+                matice.ensure_generated_file();
             }
             let html = request
                 .generate_from_blade(use_cache, arguments.locales, &arguments.restrictions)

@@ -151,9 +151,11 @@ impl Matice {
         self.generate_for(&self.locale, locales, options)
     }
 
-    /// What `@translations` writes: `generate()` wrapped in HTML, without the cache when the
-    /// restrictions are set, because a shared generated file cannot hold one page's filters.
-    /// PHP: `Matice::generateFromBlade($useCache, $locales, $options)`.
+    /// What `@translations` writes: `generate()` wrapped in HTML. PHP:
+    /// `Matice::generateFromBlade($useCache, $locales, $options)`. As in PHP, the generated file is
+    /// not used when restrictions are set, and it is not used when locales are selected either:
+    /// the file holds every locale with the config's filters, and a page that asks for less gets
+    /// less.
     pub fn generate_from_blade(
         &self,
         use_cache: bool,
@@ -161,7 +163,7 @@ impl Matice {
         restrictions: &Restrictions,
     ) -> Result<String> {
         let options = GenerateOptions::new()
-            .use_cache(use_cache && restrictions.is_empty())
+            .use_cache(use_cache)
             .restrictions(restrictions.clone());
         self.generate_for(&self.locale, locales, &options)
     }
@@ -221,21 +223,27 @@ impl Matice {
         if options.reads_cache() && !options.wraps_html() {
             return Err(Error::CacheWithoutHtml);
         }
-        if options.reads_cache() {
+        // The generated file holds every locale with the config's filters. A call that selects
+        // locales or sets filters gets its own object: PHP returns the file whatever was asked for.
+        let shared = locales.is_empty() && options.filters().is_empty();
+        if options.reads_cache() && shared {
             match self.cached() {
-                // A cache hit returns the file's locale and data, whatever was asked for.
-                Ok(Some(body)) => return Ok(script::html(&body, true)),
+                // A cache hit returns the file's data and fallback locale, with this call's
+                // locale: a request that set its own keeps it.
+                Ok(Some(file)) => return Ok(script::html(&file.body_in(locale), true)),
                 Ok(None) => tracing::warn!(
                     path = %self.config.generate_translations_path.display(),
                     "Trying to use the cached matice translations file but the file was not found."
                 ),
-                // PHP reads any bytes; this crate only uses a file it can parse, and otherwise
-                // does what PHP does for a missing one.
-                Err(error @ Error::InvalidCacheFile { .. }) => tracing::warn!(
-                    path = %self.config.generate_translations_path.display(),
-                    %error,
-                    "ignoring the generated matice translations file"
-                ),
+                // PHP reads any bytes; this crate only uses a file it can parse and that is not
+                // too large, and otherwise does what PHP does for a missing one.
+                Err(error @ (Error::InvalidCacheFile { .. } | Error::InputTooLarge { .. })) => {
+                    tracing::warn!(
+                        path = %self.config.generate_translations_path.display(),
+                        %error,
+                        "ignoring the generated matice translations file"
+                    )
+                }
                 Err(error) => return Err(error),
             }
         }
@@ -282,7 +290,13 @@ impl Matice {
             locales,
             restrictions.only_namespaces().unwrap_or(&self.config.only),
             restrictions.except_namespaces().unwrap_or(&self.config.except),
-        );
+            &self.config.lang_directory,
+        )?;
+        if array::has_reserved_key(&translations) {
+            return Err(Error::ReservedKey {
+                path: self.config.lang_directory.clone(),
+            });
+        }
         let mut selected = Array::new();
         for locale in locales {
             match array::get(&translations, locale) {
@@ -300,10 +314,13 @@ impl Matice {
         })
     }
 
-    /// The generated file as HTML body, when it exists and this crate can read it. An existing
-    /// file that cannot be read is an error, as `File::get` is; a file in another form is
-    /// `Error::InvalidCacheFile`, which the caller logs before generating inline.
-    fn cached(&self) -> Result<Option<String>> {
+    /// The generated file, when it exists and this crate can read it: at most
+    /// [`tree::MAX_CACHE_BYTES`], then `Error::InputTooLarge`. An existing file that cannot be
+    /// read is an error, as `File::get` is; a file in another form is `Error::InvalidCacheFile`.
+    /// The caller logs both before generating inline.
+    fn cached(&self) -> Result<Option<script::GeneratedFile>> {
+        use std::io::Read;
+
         let path = &self.config.generate_translations_path;
         match path.try_exists() {
             Ok(false) => return Ok(None),
@@ -315,11 +332,23 @@ impl Matice {
                 });
             }
         }
-        let bytes = fs::read(path).map_err(|source| Error::Read {
+        let failed = |source: std::io::Error| Error::Read {
             path: path.clone(),
             source: Arc::new(source),
-        })?;
-        script::parse_generated_file(&bytes, path).map(|file| Some(file.body()))
+        };
+        let mut bytes = Vec::new();
+        fs::File::open(path)
+            .map_err(failed)?
+            .take(tree::MAX_CACHE_BYTES.saturating_add(1))
+            .read_to_end(&mut bytes)
+            .map_err(failed)?;
+        if bytes.len() as u64 > tree::MAX_CACHE_BYTES {
+            return Err(Error::InputTooLarge {
+                path: path.clone(),
+                limit: tree::MAX_CACHE_BYTES,
+            });
+        }
+        script::parse_generated_file(&bytes, path).map(Some)
     }
 }
 
@@ -444,11 +473,18 @@ mod tests {
             1
         );
         let cached = matice
-            .generate("nl", &GenerateOptions::new().use_cache(true))
+            .generate("", &GenerateOptions::new().use_cache(true))
             .expect("generated");
         assert!(cached.contains("<!-- Using cached translations -->\n; /*\n"));
         assert!(cached.contains("  locale: 'de',"));
         assert!(!cached.contains("export {Matice}"));
+        // A call that selects locales does not take the shared file.
+        assert!(
+            !matice
+                .generate("en", &GenerateOptions::new().use_cache(true))
+                .expect("generated")
+                .contains("Using cached translations")
+        );
         fs::write(&path, "const Matice = { cached: true };").expect("a foreign file");
         let foreign = matice
             .generate("en", &GenerateOptions::new().use_cache(true))
@@ -471,9 +507,16 @@ mod tests {
         let matice = Matice::new(config);
         matice.generate_file(true).expect("written");
         let cached = matice
-            .generate_from_blade(true, "fr", &Restrictions::new())
+            .generate_from_blade(true, "", &Restrictions::new())
             .expect("generated");
         assert!(cached.contains("Using cached translations"));
+        // Locales selected: the page gets its own object, as with restrictions.
+        assert!(
+            !matice
+                .generate_from_blade(true, "fr", &Restrictions::new())
+                .expect("generated")
+                .contains("Using cached translations")
+        );
         let inline = matice
             .generate_from_blade(true, "fr", &Restrictions::new().only(["welcome"]))
             .expect("generated");

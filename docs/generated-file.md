@@ -39,14 +39,14 @@ const Matice = {
 export {Matice}
 ```
 
-The locale is the application's locale when the file is written. Every locale is written, whatever a page asks for later. The config's `only` and `except` apply.
+The locale is the application's locale when the file is written. Every locale is written, with the config's `only` and `except` applied.
 
 ## In a bundler
 
 The file is an ECMAScript module. Import it and give the global to the helper before it runs:
 
 ```js
-import Matice from "./matice_translations.js";
+import { Matice } from "./matice_translations.js";
 import { trans } from "matice";
 
 window.Matice = Matice;
@@ -62,7 +62,9 @@ With `use_generated_translations_file_in_prod` on, `@translations` uses the file
 - The file is parsed, and its data is written into the page through the same encoder as a page without the file. It is never copied into the page as it is.
 - The file must have the layout above: a comment, the `Matice` object with its three fields, and at most one trailing export statement. PHP's `matice:generate` writes that layout too, so a file PHP wrote is accepted.
 - A file in any other form is ignored with a warning in the log, and the page is generated from `lang/`.
-- When the file is missing, the first render that needs it writes it. PHP writes it when the view compiles; oxblade has no compile-time hook.
+- When the file is missing, the first render that needs it writes it, with the application's locale. PHP writes it when the view compiles, with the locale of the request that compiled the view; oxblade has no compile-time hook.
+- The page is written in the locale of its request. PHP writes the locale the file was generated with.
+- A directive that selects locales or sets restrictions does not use the file: the page is generated from `lang/`, as it is when the file is missing. PHP returns the file whatever the arguments say.
 
 The file is written whole or not at all: a new temporary file in the same folder, then a rename. Two processes that write it at once race to the last rename, and a reader never sees half a file.
 

@@ -9,6 +9,7 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 ### Added
 
 - `Matice`: loading a lang directory, filtering it with `only` and `except`, and writing the `Matice` object as HTML or JavaScript (`generate`, `generate_from_blade`, `generate_file`, `translations`, `list`).
-- `@translations` for oxblade 0.3 (`blade::register`): locales as a string or a list, restrictions as a map or named `only:`/`except:` arguments, the request's locale, and the generated file in production. The directive declares its argument types, so `blade:check` reports a wrong argument.
+- `@translations` for oxblade 0.5 (`blade::register`): locales as a string or a list, restrictions as a map or named `only:`/`except:` arguments, the request's locale, and the generated file in production. The directive declares its argument types, so `blade:check` reports a wrong argument.
 - `MaticeServiceProvider`, `MaticeConfig` and `matice:generate` for Laravel for Rust 0.2 (`laravel` feature).
-- The PHP oracle: 215 cases run through genl/matice 1.3.0 in the pinned image, compared case by case, with 28 reviewed differences recorded in `conformance/fixtures/differences.json`.
+- The PHP oracle: 223 cases run through genl/matice 1.3.0 in the pinned image, compared case by case, with 40 reviewed differences recorded in `conformance/fixtures/differences.json`.
+- What PHP does not do, for translations that a language pack supplies: symbolic links below the lang directory are refused (`Error::Symlink`); one load reads at most 32 MiB of JSON and 200000 entries and reads every folder once; `__proto__` is refused as a folder or a file name and as an `only` path, which may have at most 64 segments; a namespace with a slash is a locale and the path below it, whatever locales are named; the generated file is written with the application's locale, each page is written in its request's locale, and a page or a call that selects locales or sets filters does not use it.

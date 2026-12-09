@@ -181,8 +181,8 @@ async fn production_renders_the_generated_file_and_writes_it_on_the_first_render
     let first = render(&app, Some("de")).await;
     let file = std::fs::read_to_string(path).expect("the first render wrote the file");
     assert!(
-        file.contains("  locale: 'de',"),
-        "the locale of the request that rendered first, as PHP's compile step does"
+        file.contains("  locale: 'fr',"),
+        "the application's locale: every request shares this file"
     );
     let mut elements = first.split("<script id=\"matice-translations\">").skip(1);
     let plain = elements.next().expect("the first element");
@@ -198,10 +198,10 @@ async fn production_renders_the_generated_file_and_writes_it_on_the_first_render
         "translations: {\"en\":{\"auth\":{\"failed\":\"These credentials do not match our records.\",\"throttle\":\"Too many login attempts. Please try again in :seconds seconds.\"}}}"
     ));
 
-    // A later request in another locale reads the same file, as in PHP.
+    // A later request in another locale reads the same file, written in its own locale.
     let second = render(&app, Some("en")).await;
     assert!(second.contains("<!-- Using cached translations -->"));
-    assert!(second.contains("  locale: 'de',\n  fallbackLocale: 'en',"));
+    assert!(second.contains("const Matice = {\n  locale: 'en',\n  fallbackLocale: 'en',"));
     assert_eq!(std::fs::read_to_string(path).expect("unchanged"), file);
 }
 

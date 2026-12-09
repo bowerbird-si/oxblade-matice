@@ -29,10 +29,12 @@
     {"id": "production-cache-file-is-a-directory", "tree": "shop", "app": {"env": "production"}, "cached": {"as_dir": true}, "template": "@translations", "oxblade": "@translations"},
     {"id": "production-cold-cache-invalid-translations", "tree": "broken-json", "app": {"env": "production"}, "template": "@translations", "oxblade": "@translations"},
     {"id": "local-ignores-cache-file", "tree": "shop", "app": {"env": "local"}, "cached": {"generated": true}, "template": "@translations", "oxblade": "@translations"},
-    {"id": "unknown-locale-in-production-cold-cache", "tree": "shop", "app": {"env": "production"}, "template": "@translations('nl')", "oxblade": "@translations(\"nl\")"},
-    {"id": "requests-second-locale", "tree": "shop", "app": {"env": "production"}, "requests": [{"locale": "fr"}, {"locale": "de"}], "template": "@translations", "oxblade": "@translations"},
     {"id": "requests-local-second-locale", "tree": "shop", "app": {"env": "local"}, "requests": [{"locale": "fr"}, {"locale": "de"}], "template": "@translations", "oxblade": "@translations"},
     {"id": "diff-locale-with-quote", "tree": "shop", "app": {"locale": "en'x"}, "template": "@translations", "oxblade": "@translations"},
-    {"id": "diff-request-locale-with-quote", "tree": "shop", "app": {"locale": "en"}, "requests": [{"locale": "fr'x"}], "template": "@translations", "oxblade": "@translations"}
+    {"id": "diff-request-locale-with-quote", "tree": "shop", "app": {"locale": "en"}, "requests": [{"locale": "fr'x"}], "template": "@translations", "oxblade": "@translations"},
+    {"id": "diff-production-cold-cache-explicit-locale", "tree": "shop", "app": {"env": "production"}, "template": "@translations('nl')", "oxblade": "@translations(\"nl\")"},
+    {"id": "diff-production-cold-cache-request-locale", "tree": "shop", "app": {"env": "production"}, "requests": [{"locale": "de"}], "template": "@translations", "oxblade": "@translations"},
+    {"id": "diff-production-warm-cache-request-locale", "tree": "shop", "app": {"env": "production"}, "cached": {"generated": true}, "requests": [{"locale": "fr"}], "template": "@translations", "oxblade": "@translations"},
+    {"id": "diff-production-warm-cache-explicit-locales", "tree": "shop", "app": {"env": "production"}, "cached": {"generated": true}, "template": "@translations(['en', 'fr'])", "oxblade": "@translations([\"en\", \"fr\"])"}
   ]
 }

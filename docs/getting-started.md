@@ -5,8 +5,8 @@ This page installs oxblade-matice, prints a first `Matice` object and registers 
 ## Prerequisites
 
 - Rust 1.99 or newer.
-- For the directive, [oxblade](https://oss.bowerbird.si/oxblade/) 0.3.
-- For the service provider and the command, [Laravel for Rust](https://laravel.com/rust) 0.2 with [oxblade-laravel](https://oss.bowerbird.si/oxblade/) 0.3.
+- For the directive, [oxblade](https://oss.bowerbird.si/oxblade/) 0.5.
+- For the service provider and the command, [Laravel for Rust](https://laravel.com/rust) 0.2 with [oxblade-laravel](https://oss.bowerbird.si/oxblade/) 0.5.
 
 ## Install
 
@@ -15,6 +15,8 @@ The crate is not released yet. Install it from Git until the first release:
 ```toml
 [dependencies]
 oxblade-matice = { git = "https://github.com/bowerbird-si/oxblade-matice" }
+# The quick start builds its lang directory in a temporary folder.
+tempfile = "3"
 ```
 
 The `laravel` feature is off by default. Add it for the service provider and the command; it turns on `blade` too:

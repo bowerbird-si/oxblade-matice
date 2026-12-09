@@ -78,10 +78,11 @@ pub fn setup(case: &Value) -> tempfile::TempDir {
     base
 }
 
-/// Copies a tree from `conformance/lang`. For a parity case, a `group.php.json` file becomes the
-/// JSON group file `group.json` the port reads where PHP ran `group.php`: the move `oxblade lang`
-/// makes. For a `diff-` case the port sees what PHP sees, the `.php` file itself, which it leaves
-/// empty.
+/// Copies a tree from `conformance/lang`, links included: the port refuses symbolic links, so a
+/// tree of links stays one of links (PHP's generator copies the files the links point to). For a
+/// parity case, a `group.php.json` file becomes the JSON group file `group.json` the port reads
+/// where PHP ran `group.php`: the move `oxblade lang` makes. For a `diff-` case the port sees what
+/// PHP sees, the `.php` file itself, which it leaves empty.
 pub fn plant(tree: &str, base: &Path, literal: bool) {
     fn copy(from: &Path, to: &Path, literal: bool) {
         std::fs::create_dir_all(to).expect("a directory");
@@ -93,7 +94,14 @@ pub fn plant(tree: &str, base: &Path, literal: bool) {
         for source in entries {
             let name = source.file_name().expect("a name").to_string_lossy().into_owned();
             let target = to.join(&name);
-            if source.is_dir() {
+            let is_link = std::fs::symlink_metadata(&source)
+                .expect("metadata")
+                .file_type()
+                .is_symlink();
+            if is_link {
+                std::os::unix::fs::symlink(std::fs::read_link(&source).expect("a link target"), &target)
+                    .expect("a link");
+            } else if source.is_dir() {
                 copy(&source, &target, literal);
             } else if let Some(group) = name.strip_suffix(".php.json") {
                 let target = to.join(if literal {
@@ -240,9 +248,24 @@ pub fn prepare_cache(case: &Value, matice: &Matice) {
 /// header line, then the reviewed rewrites of a `diff-` case. Fails when a rewrite no longer
 /// matches PHP's output.
 pub fn expected(php: &str, difference: Option<&Value>) -> Result<String, String> {
+    expected_in(php, difference, None)
+}
+
+/// [`expected`] for one output of a directive case, `"html"` or `"file"`: the common rewrites,
+/// then those the difference lists for that output alone.
+pub fn expected_for(php: &str, difference: Option<&Value>, output: &str) -> Result<String, String> {
+    expected_in(php, difference, Some(output))
+}
+
+fn expected_in(php: &str, difference: Option<&Value>, output: Option<&str>) -> Result<String, String> {
     let mut text = php.replace(PHP_HEADER_LINE, RUST_HEADER_LINE);
-    if let Some(rules) = difference.and_then(|entry| entry["replace"].as_array()) {
-        for rule in rules {
+    let Some(entry) = difference else {
+        return Ok(text);
+    };
+    let own = std::iter::once(&entry["replace"]);
+    let extra = output.map(|output| &entry[output]["replace"]);
+    for rules in own.chain(extra) {
+        for rule in rules.as_array().into_iter().flatten() {
             let from = rule["php"].as_str().expect("php");
             let to = rule["rust"].as_str().expect("rust");
             if !text.contains(from) {
@@ -276,6 +299,10 @@ pub fn variant(error: &Error) -> &'static str {
         Error::InvalidJson { .. } => "InvalidJson",
         Error::ReservedKey { .. } => "ReservedKey",
         Error::DepthExceeded { .. } => "DepthExceeded",
+        Error::Symlink { .. } => "Symlink",
+        Error::PathTooDeep(_) => "PathTooDeep",
+        Error::InputTooLarge { .. } => "InputTooLarge",
+        Error::TooManyEntries { .. } => "TooManyEntries",
         Error::InvalidArgument(_) => "InvalidArgument",
         Error::InvalidCacheFile { .. } => "InvalidCacheFile",
         Error::Write { .. } => "Write",
@@ -331,10 +358,12 @@ pub fn check_error(
             class = php["class"]
         ));
     }
-    let shared = matches!(
-        expected,
-        "LocaleNotFound" | "DirectoryNotFound" | "CacheWithoutHtml"
-    );
+    // PHP's message is shared where PHP raised; a `diff-` case may be one where PHP did not.
+    let shared = difference.is_none()
+        && matches!(
+            expected,
+            "LocaleNotFound" | "DirectoryNotFound" | "CacheWithoutHtml"
+        );
     if shared && error.to_string() != message {
         return Err(format!("message: PHP {message:?}, port {:?}", error.to_string()));
     }

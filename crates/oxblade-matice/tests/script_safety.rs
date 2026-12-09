@@ -203,6 +203,33 @@ fn a_foreign_generated_file_is_never_inlined() {
     holds_one_intact_element(&html, &parsed);
 }
 
+/// Where a script element is not allowed, the browser takes the directive's output for text and
+/// prints the translations: the documented limit of the placement, shown with a browser's parser.
+#[test]
+fn inside_an_attribute_or_a_textarea_the_directive_is_text_not_a_script() {
+    use oxblade::engine::Environment;
+    use oxblade::loader::MemoryLoader;
+
+    let (_base, matice) = generator("shop", "en", "en");
+    let matice = std::sync::Arc::new(matice);
+    for (template, selector) in [
+        ("<div title=\"@translations\">page</div>", "div"),
+        ("<textarea>@translations</textarea>", "textarea"),
+    ] {
+        let environment = oxblade_matice::blade::register(
+            Environment::builder(MemoryLoader::new().view("probe", template)),
+            std::sync::Arc::clone(&matice),
+        )
+        .expect("registered")
+        .build();
+        let html = environment.render("probe", Default::default()).expect("rendered");
+        let parsed = parse(&page(&html));
+        assert_eq!(parsed.document.select("script").length(), 0, "{html}");
+        let text = parsed.document.select(selector).text();
+        assert!(text.contains("const Matice = {"), "{text}");
+    }
+}
+
 #[test]
 fn the_same_pages_from_php_s_bytes_break() {
     // PHP's own output for the openers tree, from the fixture.

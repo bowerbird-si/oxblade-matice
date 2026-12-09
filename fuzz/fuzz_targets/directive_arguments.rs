@@ -17,6 +17,14 @@ fuzz_target!(|data: &[u8]| {
     let Ok(base) = tempfile::tempdir() else {
         return;
     };
+    // A real tree, so that valid arguments reach a successful serialization.
+    let en = base.path().join("lang/en");
+    if std::fs::create_dir_all(&en)
+        .and_then(|()| std::fs::write(en.join("auth.json"), r#"{"failed":"no"}"#))
+        .is_err()
+    {
+        return;
+    }
     let matice = Arc::new(Matice::new(MaticeConfig::new(base.path())).with_locale(text));
     let Ok(environment) = blade::register(
         Environment::builder(MemoryLoader::new().view("probe", format!("@translations({text})"))),

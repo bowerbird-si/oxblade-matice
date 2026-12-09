@@ -26,6 +26,44 @@
         }
       ]
     },
+    "directive/diff-production-cold-cache-explicit-locale": {
+      "reason": "The generated file holds every locale with the config's filters, so a page that selects locales gets its own object. PHP returns the file whatever was asked for, and so answers an unknown locale with every translation instead of an error.",
+      "error": "LocaleNotFound"
+    },
+    "directive/diff-production-cold-cache-request-locale": {
+      "reason": "The file is written with the application's locale, not with the locale of the request that first needed it: every request shares this file. The page keeps the request's locale.",
+      "file": {
+        "replace": [
+          {
+            "php": "locale: 'de',",
+            "rust": "locale: 'en',"
+          }
+        ]
+      }
+    },
+    "directive/diff-production-warm-cache-request-locale": {
+      "reason": "A page that uses the generated file is written in the request's locale. PHP writes the locale the file was generated with, so a request that set its own gets the wrong one in `Matice.locale`.",
+      "html": {
+        "replace": [
+          {
+            "php": "locale: 'en',",
+            "rust": "locale: 'fr',"
+          }
+        ]
+      }
+    },
+    "directive/diff-production-warm-cache-explicit-locales": {
+      "reason": "The generated file holds every locale with the config's filters, so a page that selects locales gets its own object. PHP returns the file whatever was asked for.",
+      "html_same_as": "array-locales"
+    },
+    "generate/diff-cache-explicit-locales": {
+      "reason": "The generated file holds every locale with the config's filters, so a call that selects locales gets its own object. PHP returns the file whatever was asked for, and so answers an unknown locale with every translation instead of an error.",
+      "error": "LocaleNotFound"
+    },
+    "generate/diff-cache-explicit-restrictions": {
+      "reason": "The generated file holds every locale with the config's filters, so a call with filters gets its own object. PHP returns the file whatever was asked for, and so exports what `only` and `except` exclude.",
+      "same_as": "restrictions-inline"
+    },
     "generate/diff-cached-file-removes-export-marker": {
       "reason": "Only the trailing export statement of the generated file is removed. PHP also removes `export {Matice}` inside translations. The header names the Rust command.",
       "replace": [
@@ -63,6 +101,10 @@
     "generate/diff-foreign-cache-file": {
       "reason": "A generated file in another form is not inlined: it is ignored with a warning and the translations are generated inline. PHP inlines any bytes.",
       "same_as": "cache-missing-falls-back"
+    },
+    "generate/diff-generate-symlinks": {
+      "reason": "A symbolic link below the lang directory is refused with `Error::Symlink`: a language pack could add translations from a file outside the directory. PHP follows links.",
+      "error": "Symlink"
     },
     "generate/diff-inf-number": {
       "reason": "A JSON number that is not finite (1e400) is refused with `Error::InvalidJson`; PHP prints `translations: ` with nothing after it.",
@@ -221,6 +263,19 @@
       "reason": "Nesting deeper than the JSON parser's 128 levels is `Error::InvalidJson`; PHP decodes up to 512 levels.",
       "error": "InvalidJson"
     },
+    "translations/diff-except-qualified-namespace": {
+      "reason": "A namespace with a slash is the locale and the path below it. PHP joins it into `en.admin`, and its lookup of the exact key removes a root locale spelled `en.admin` instead of the group `admin` of `en`.",
+      "replace": [
+        {
+          "php": "{\"admin\":{\"secret\":\"the group under en\"},\"auth\":",
+          "rust": "{\"auth\":"
+        },
+        {
+          "php": "\"Ces identifiants ne correspondent pas.\"}}}",
+          "rust": "\"Ces identifiants ne correspondent pas.\"}},\"en.admin\":{\"secret\":\"the locale spelled en.admin\"}}"
+        }
+      ]
+    },
     "translations/diff-inf-number": {
       "reason": "A JSON number that is not finite (1e400) is refused with `Error::InvalidJson`; PHP prints `translations: ` with nothing after it.",
       "error": "InvalidJson"
@@ -233,6 +288,19 @@
           "rust": "\"neg_zero_int\":-0"
         }
       ]
+    },
+    "translations/diff-only-qualified-namespace": {
+      "reason": "A namespace with a slash is the locale and the path below it. PHP joins it into `en.admin`, and its lookup of the exact key exports a root locale spelled `en.admin` instead of the group `admin` of `en`.",
+      "replace": [
+        {
+          "php": "the locale spelled en.admin",
+          "rust": "the group under en"
+        }
+      ]
+    },
+    "translations/diff-options-only-proto": {
+      "reason": "`only` and `except` cannot name `__proto__`: `Error::ReservedKey`, as for a JSON key. PHP builds the key with a null value.",
+      "error": "ReservedKey"
     },
     "translations/diff-php-file-same-stem-as-folder": {
       "reason": "Translation groups are JSON files: a `.php` group file is not executed and leaves an empty entry, or empties the folder of the same stem.",
@@ -259,6 +327,10 @@
           "rust": "[]"
         }
       ]
+    },
+    "translations/diff-proto-folder-name": {
+      "reason": "A folder or a file named `__proto__` is refused with `Error::ReservedKey`, as a JSON key is: in an object literal it would set the prototype. PHP writes the key.",
+      "error": "ReservedKey"
     },
     "translations/diff-proto-key": {
       "reason": "A `__proto__` key is refused with `Error::ReservedKey`: in an object literal it would set the prototype. PHP writes it.",
@@ -309,6 +381,10 @@
           "rust": "\"neg_zero_int\":-0"
         }
       ]
+    },
+    "translations/diff-tree-symlinks": {
+      "reason": "A symbolic link below the lang directory is refused with `Error::Symlink`: a language pack could add translations from a file outside the directory. PHP follows links.",
+      "error": "Symlink"
     }
   }
 }

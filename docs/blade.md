@@ -15,7 +15,7 @@ use oxblade_matice::{Matice, MaticeConfig, blade};
 
 let matice = Arc::new(Matice::new(MaticeConfig::new(std::path::Path::new("."))));
 let environment = blade::register(
-    Environment::builder(MemoryLoader::new()).view("page", "@translations"),
+    Environment::builder(MemoryLoader::new().view("page", "@translations")),
     matice,
 )?
 .build();
@@ -73,15 +73,19 @@ PHP's array syntax does not compile in oxblade: `['only' => ['auth']]` is not a 
 
 With `use_generated_translations_file_in_prod` on, in the `production` environment the directive uses the generated file instead of reading `lang/`:
 
-- When the file exists, its data is written into the page, under the comment `Using cached translations`.
-- When it is missing, the first render writes it, with the locale of that request.
-- A directive with restrictions never uses the file: a shared file cannot hold one page's filters, so that page is generated from `lang/`.
+- When the file exists, its data is written into the page under the comment `Using cached translations`, in the locale of the request.
+- When it is missing, the first render writes it, with the application's locale: every request shares the file.
+- A directive with restrictions, or with a locale list, never uses the file: it cannot hold one page's filters or one locale's pages, so that page is generated from `lang/`. PHP returns the file whatever the arguments say.
 
 [The generated file](generated-file.md) has the details.
 
 ## Plain-text views
 
 A plain-text view has no place for a script element. There `@translations` is a render error.
+
+## Where it may stand
+
+The directive writes a script element, so it needs a place where one is allowed: in the content of `<body>` or `<head>`, between elements. Inside an attribute, a `<textarea>`, `<title>` or `<style>` the browser takes the script for text: no element is created, and the translations are printed on the page. `blade:check` checks the arguments, not the HTML around the directive.
 
 ## The checker
 

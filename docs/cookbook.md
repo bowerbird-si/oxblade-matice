@@ -69,7 +69,7 @@ The test is `switch_the_locale_per_request`.
 
 ```rust
 let path = matice.generate_file(true)?;
-let json = matice.translations(["fr", "en"], &Restrictions::new())?.to_json();
+let json = matice.translations(["en", "fr"], &Restrictions::new())?.to_json();
 ```
 
 **How it works.** `generate_file` applies the config's `only` and `except`; `translations` applies the ones you pass. With the same filters, the file contains `json`. The recipe's config sets `only` to two paths, and passes no restrictions to `translations`, which then applies the config's.

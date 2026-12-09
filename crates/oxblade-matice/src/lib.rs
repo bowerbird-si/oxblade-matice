@@ -96,17 +96,41 @@ pub enum Error {
         /// The file.
         path: PathBuf,
     },
-    /// A JSON object has a `__proto__` key. PHP writes it; in an object literal it would set the
-    /// prototype instead of creating a property.
+    /// A `__proto__` key: in a JSON translation file, or in the tree a folder name, a file name or
+    /// an `only` path created. PHP writes it; in an object literal it would set the prototype
+    /// instead of creating a property.
     ReservedKey {
-        /// The file.
+        /// The file, or the lang directory for a key that came from a name or a path.
         path: PathBuf,
     },
-    /// The lang directory is nested deeper than 64 levels, which also stops a symbolic-link
-    /// cycle. PHP follows links without a limit.
+    /// A symbolic link below the lang directory or a JSON path. PHP follows links, so a language
+    /// pack could add translations from a file outside the directory.
+    Symlink {
+        /// The link.
+        path: PathBuf,
+    },
+    /// The lang directory is nested deeper than 64 levels. PHP follows links without a limit.
     DepthExceeded {
         /// The folder that is too deep.
         path: PathBuf,
+    },
+    /// A namespace of `only` with more than 64 segments: following it would build a tree too deep
+    /// to write. PHP has no limit.
+    PathTooDeep(String),
+    /// Reading on would pass the bytes one load may read: 32 MiB of JSON, 192 MiB for the
+    /// generated file. PHP has no limit.
+    InputTooLarge {
+        /// The file that would pass the limit.
+        path: PathBuf,
+        /// The limit, in bytes.
+        limit: u64,
+    },
+    /// The folders of one load hold more than 200000 entries. PHP has no limit.
+    TooManyEntries {
+        /// The folder whose listing passed the limit.
+        path: PathBuf,
+        /// The limit.
+        limit: usize,
     },
     /// An `@translations` argument PHP would reject with a `TypeError`, or that has no meaning
     /// here.
@@ -150,12 +174,30 @@ impl fmt::Display for Error {
             ),
             Self::ReservedKey { path } => write!(
                 out,
-                "translation file {} has a `__proto__` key",
+                "{} has a `__proto__` key, which a JavaScript object literal cannot hold",
+                path.display()
+            ),
+            Self::Symlink { path } => write!(
+                out,
+                "{} is a symbolic link: links are not followed below the lang directory",
                 path.display()
             ),
             Self::DepthExceeded { path } => write!(
                 out,
                 "lang directory nested deeper than 64 levels at {}",
+                path.display()
+            ),
+            Self::PathTooDeep(path) => {
+                write!(out, "`only` path `{path}` is nested deeper than 64 levels")
+            }
+            Self::InputTooLarge { path, limit } => write!(
+                out,
+                "reading {} would pass the {limit} bytes one load may read",
+                path.display()
+            ),
+            Self::TooManyEntries { path, limit } => write!(
+                out,
+                "the folders below {} hold more than {limit} entries",
                 path.display()
             ),
             Self::InvalidArgument(message) => {
@@ -201,14 +243,31 @@ impl PartialEq for Error {
                 Self::DirectoryNotFound { path }
                 | Self::InvalidJson { path }
                 | Self::ReservedKey { path }
+                | Self::Symlink { path }
                 | Self::DepthExceeded { path }
                 | Self::InvalidCacheFile { path },
                 Self::DirectoryNotFound { path: other }
                 | Self::InvalidJson { path: other }
                 | Self::ReservedKey { path: other }
+                | Self::Symlink { path: other }
                 | Self::DepthExceeded { path: other }
                 | Self::InvalidCacheFile { path: other },
             ) => path == other,
+            (Self::PathTooDeep(path), Self::PathTooDeep(other)) => path == other,
+            (
+                Self::InputTooLarge { path, limit },
+                Self::InputTooLarge {
+                    path: other,
+                    limit: cause,
+                },
+            ) => path == other && limit == cause,
+            (
+                Self::TooManyEntries { path, limit },
+                Self::TooManyEntries {
+                    path: other,
+                    limit: cause,
+                },
+            ) => path == other && limit == cause,
             (Self::CacheWithoutHtml, Self::CacheWithoutHtml) => true,
             _ => false,
         }
@@ -238,36 +297,69 @@ mod tests {
     fn every_error_names_its_cause() {
         use super::Error;
         let path = std::path::PathBuf::from("/srv/app/lang");
-        let errors = [
-            Error::LocaleNotFound("de".into()),
-            Error::CacheWithoutHtml,
-            Error::DirectoryNotFound { path: path.clone() },
-            Error::Read {
+        let show = |error: Error| error.to_string();
+        let with_path = [
+            show(Error::DirectoryNotFound { path: path.clone() }),
+            show(Error::Read {
                 path: path.clone(),
                 source: std::io::Error::other("denied").into(),
-            },
-            Error::InvalidJson { path: path.clone() },
-            Error::ReservedKey { path: path.clone() },
-            Error::DepthExceeded { path: path.clone() },
-            Error::InvalidArgument("a locale".into()),
-            Error::InvalidCacheFile { path: path.clone() },
-            Error::Write {
+            }),
+            show(Error::InvalidJson { path: path.clone() }),
+            show(Error::ReservedKey { path: path.clone() }),
+            show(Error::Symlink { path: path.clone() }),
+            show(Error::DepthExceeded { path: path.clone() }),
+            show(Error::InputTooLarge {
+                path: path.clone(),
+                limit: 32 * 1024 * 1024,
+            }),
+            show(Error::TooManyEntries {
+                path: path.clone(),
+                limit: 200_000,
+            }),
+            show(Error::InvalidCacheFile { path: path.clone() }),
+            show(Error::Write {
                 path: path.clone(),
                 source: std::io::Error::other("full").into(),
-            },
+            }),
         ];
-        let messages: Vec<String> = errors.iter().map(ToString::to_string).collect();
-        assert_eq!(messages[0], "Translations not found for locale: `de`");
+        assert!(
+            with_path.iter().all(|message| message.contains("/srv/app/lang")),
+            "{with_path:#?}"
+        );
+        assert!(with_path[1].contains("denied") && with_path[9].contains("full"));
+        assert!(with_path[6].contains("33554432") && with_path[7].contains("200000"));
         assert_eq!(
-            messages[1],
+            show(Error::LocaleNotFound("de".into())),
+            "Translations not found for locale: `de`"
+        );
+        assert_eq!(
+            show(Error::CacheWithoutHtml),
             "Cannot generate translations because when $useCache is true, $wrapInHtml also has to be true."
         );
-        assert_eq!(messages[2], "The \"/srv/app/lang\" directory does not exist.");
-        assert!(messages[3].contains("/srv/app/lang") && messages[3].contains("denied"));
-        for index in [2, 3, 4, 5, 6, 8] {
-            assert!(messages[index].contains("/srv/app/lang"), "{}", messages[index]);
-        }
-        assert!(!messages[7].contains("/srv/app/lang"));
-        assert!(messages[9].contains("full"));
+        assert!(show(Error::InvalidArgument("a locale".into())).contains("a locale"));
+        assert!(show(Error::PathTooDeep("a.b".into())).contains("a.b"));
+        // Equal by variant and cause.
+        assert_eq!(
+            Error::Symlink { path: path.clone() },
+            Error::Symlink { path: path.clone() }
+        );
+        assert_eq!(Error::PathTooDeep("a.b".into()), Error::PathTooDeep("a.b".into()));
+        assert_eq!(
+            Error::InputTooLarge {
+                path: path.clone(),
+                limit: 1
+            },
+            Error::InputTooLarge {
+                path: path.clone(),
+                limit: 1
+            }
+        );
+        assert_ne!(
+            Error::InputTooLarge { path, limit: 1 },
+            Error::InputTooLarge {
+                path: std::path::PathBuf::from("/srv/app/lang"),
+                limit: 2
+            }
+        );
     }
 }
