@@ -253,13 +253,6 @@
         {
             "kind": "output",
             "out": {
-                "json": "{\"fr\":{\"auth\":{\"failed\":\"real\"}},\"link\":{\"auth\":{\"failed\":\"real\"}},\"real\":{\"auth\":{\"failed\":\"real\"}}}"
-            },
-            "id": "tree-symlinks"
-        },
-        {
-            "kind": "output",
-            "out": {
                 "json": "{\"en\":{\"greet\":{\"me\":\"Hello!\",\"meMore\":\"Hello Ekcel Henrich!\",\"people\":\"Hello Ekcel!|Hello everyone!\",\"peopleWithComma\":\"Hello, Ekcel!|Hello everyone!\"},\"balance\":\"{0} You're broke|[1000, 5000] a middle man|[1000000,*] You are awesome :name; :count Million Dollars\",\"balanceWithComma\":\"{0} You're hmm, broke|[1000, 5000] a hmm, middle man|[1000000,*] You are awesome :name, :count Million Dollars\",\"pluralTwoSegments\":\"One user|Many users\",\"pluralTwoSegmentsWithComma\":\"One user and a, comma and a, second comma|Many, users. Yeah, comma again\"},\"fr\":{\"greet\":{\"me\":\"Bonjour!\"},\"Key with one dot. Should be OK\":\"Avec un point, c'est bien.\",\"Key with dots. Should be better...\":\"Avec plusieurs points, c'est mieux...\"}}"
             },
             "id": "tree-upstream-js-test"
@@ -838,6 +831,48 @@
                 "json": "{\"en\":{\"x\":{\"comment_open\":\"<!--\",\"script_open\":\"<script>alert(1)<\\/script>\",\"both\":\"<!-- <script>\",\"upper\":\"<SCRIPT>\",\"mixed\":\"<ScRiPt x>\",\"tag_only\":\"<script src=\\\"a\\\">\",\"case_close\":\"<\\/SCRIPT>\",\"script_word\":\"<scripty\",\"script_dot\":\"<script.foo\",\"comment_then_upper\":\"<!--\\n<SCRIPT TYPE=\\\"x\\\">\"}}}"
             },
             "id": "diff-script-openers"
+        },
+        {
+            "kind": "output",
+            "out": {
+                "json": "{\"en\":{\"auth\":{\"failed\":{\"deeper\":null}}}}"
+            },
+            "id": "options-only-overlapping-paths"
+        },
+        {
+            "kind": "output",
+            "out": {
+                "json": "{\"fr\":{\"auth\":{\"failed\":\"real\"}},\"link\":{\"auth\":{\"failed\":\"real\"}},\"real\":{\"auth\":{\"failed\":\"real\"}}}"
+            },
+            "id": "diff-tree-symlinks"
+        },
+        {
+            "kind": "output",
+            "out": {
+                "json": "{\"en\":{\"admin\":{\"secret\":\"the group under en\"},\"auth\":{\"failed\":\"These credentials do not match our records.\"}},\"fr\":{\"auth\":{\"failed\":\"Ces identifiants ne correspondent pas.\"}}}"
+            },
+            "id": "diff-except-qualified-namespace"
+        },
+        {
+            "kind": "output",
+            "out": {
+                "json": "{\"en\":{\"admin\":{\"secret\":\"the locale spelled en.admin\"}}}"
+            },
+            "id": "diff-only-qualified-namespace"
+        },
+        {
+            "kind": "output",
+            "out": {
+                "json": "{\"__proto__\":{\"auth\":{\"a\":1}},\"en\":{\"auth\":{\"failed\":\"no\"}}}"
+            },
+            "id": "diff-proto-folder-name"
+        },
+        {
+            "kind": "output",
+            "out": {
+                "json": "{\"de\":{\"__proto__\":null},\"en\":{\"__proto__\":null},\"fr\":{\"__proto__\":null},\"vendor\":{\"__proto__\":null}}"
+            },
+            "id": "diff-options-only-proto"
         }
     ]
 }

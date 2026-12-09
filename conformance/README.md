@@ -37,6 +37,12 @@ start with `diff-` are reviewed differences: the port's answer is in `fixtures/d
   PHP Blade and `oxblade` the oxblade form the port renders. The fixture holds the HTML of every request
   and the generated file's content afterwards.
 
+An entry of `fixtures/differences.json` says why the port differs and what it answers: `error` names
+the `Error` variant; `replace` rewrites PHP's output into the port's, string by string, and `html` or
+`file` add rewrites for the pages or for the generated file of a directive case alone; `same_as`
+names a case whose PHP output is the port's answer, and `html_same_as` one whose pages are; `out`
+replaces PHP's output. A rewrite that no longer matches PHP's output fails the test.
+
 ## The JavaScript helper
 
 `js/verify.mjs` is a maintainer check, not a test: it downloads the npm package `matice` 1.2.0,
