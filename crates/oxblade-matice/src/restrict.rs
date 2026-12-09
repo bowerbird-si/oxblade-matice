@@ -31,16 +31,15 @@ pub(crate) fn apply(
     if !exportables.is_empty() {
         let copy = std::mem::take(tree);
         for namespace in &exportables {
-            let target = target(namespace);
-            if let Target::Segments(segments) = &target {
-                if segments.len() > MAX_SEGMENTS {
-                    return Err(Error::PathTooDeep(namespace.clone()));
-                }
-                if segments.iter().any(|segment| segment == "__proto__") {
-                    return Err(Error::ReservedKey {
-                        path: lang_directory.to_path_buf(),
-                    });
-                }
+            let (target, insertion) = target(namespace);
+            // What `only` builds: at most 64 segments, none of them `__proto__`.
+            if insertion.len() > MAX_SEGMENTS {
+                return Err(Error::PathTooDeep(namespace.clone()));
+            }
+            if insertion.iter().any(|segment| segment == "__proto__") {
+                return Err(Error::ReservedKey {
+                    path: lang_directory.to_path_buf(),
+                });
             }
             let value = match &target {
                 Target::Exact(path) => array::arr_get(&copy, path),
@@ -56,7 +55,7 @@ pub(crate) fn apply(
     }
     let hidden = resolve_namespaces(except, tree, locales);
     for namespace in &hidden {
-        match target(namespace) {
+        match target(namespace).0 {
             Target::Exact(path) => array::arr_forget(tree, &path),
             Target::Segments(segments) => array::forget_path(tree, &segments),
         }
@@ -72,29 +71,34 @@ enum Target {
     Segments(Vec<String>),
 }
 
-fn target(namespace: &str) -> Target {
+/// The target, and the segments `only` inserts along: the dot path's for an exact name, the
+/// segments themselves for a qualified one.
+fn target(namespace: &str) -> (Target, Vec<String>) {
     if namespace.contains('/') {
-        Target::Segments(segments(namespace))
+        let segments = segments(namespace);
+        let insertion = segments.clone();
+        (Target::Segments(segments), insertion)
     } else {
-        Target::Exact(to_dot_path(namespace))
+        let path = to_dot_path(namespace);
+        let insertion = path.split('.').map(str::to_owned).collect();
+        (Target::Exact(path), insertion)
     }
 }
 
-/// The locale or root key, then the dot path below it: the same normalisation as
-/// [`to_dot_path`], with the first segment kept whole.
+/// The locale or root key before the first slash, kept whole, then the dot path below it without
+/// the text after its last dot: the second pass of [`to_dot_path`], on that path alone.
 fn segments(namespace: &str) -> Vec<String> {
-    let normalised = normalise(namespace);
-    let mut parts = normalised.split('/');
-    let mut segments = vec![parts.next().unwrap_or_default().to_owned()];
-    for part in parts {
+    let (locale, path) = namespace.split_once('/').unwrap_or((namespace, ""));
+    let mut segments = vec![locale.to_owned()];
+    for part in before_last(path, '.').split('/') {
         segments.extend(part.split('.').map(str::to_owned));
     }
     segments
 }
 
-/// `Helpers::resolveNamespaces`: a path whose first segment is a key of the tree is kept; any
-/// other name is short and expands under every loaded locale (the requested ones, else the
-/// tree's keys) that the tree holds.
+/// `Helpers::resolveNamespaces`: a name that starts with a key of the tree and a slash is kept,
+/// with that key whole; any other name is short and expands under every loaded locale (the
+/// requested ones, else the tree's keys) that the tree holds, as PHP resolves it.
 fn resolve_namespaces(namespaces: &[String], tree: &Array, locales: &[String]) -> Vec<String> {
     let locale_keys: Vec<String> = if locales.is_empty() {
         tree.iter().map(|(key, _)| key.as_text().into_owned()).collect()
@@ -103,6 +107,10 @@ fn resolve_namespaces(namespaces: &[String], tree: &Array, locales: &[String]) -
     };
     let mut resolved = Vec::new();
     for namespace in namespaces {
+        if let Some(qualified) = qualified(namespace, tree) {
+            resolved.push(qualified);
+            continue;
+        }
         let namespace = normalise(namespace);
         if namespace.is_empty() {
             continue;
@@ -119,6 +127,18 @@ fn resolve_namespaces(namespaces: &[String], tree: &Array, locales: &[String]) -
         }
     }
     resolved
+}
+
+/// A name that is a key of the tree, a slash, and a path: `en.admin/title` is the locale
+/// `en.admin` and the path `title` below it, with the text after the path's last dot gone. PHP
+/// strips the text after the last dot of the whole name first, so this one ended as `en`.
+fn qualified(namespace: &str, tree: &Array) -> Option<String> {
+    let trimmed = namespace.trim_matches(['/', '\\']).replace('\\', "/");
+    let (locale, path) = trimmed.split_once('/')?;
+    if !isset(tree, locale) {
+        return None;
+    }
+    Some(format!("{locale}/{}", before_last(path, '.')))
 }
 
 fn isset(tree: &Array, text: &str) -> bool {
@@ -266,10 +286,10 @@ mod tests {
             run(collision, &[], &["en/admin"], &[]),
             r#"{"en":{"admin":"group"}}"#
         );
-        // A short name is qualified under every locale PHP's normalisation leaves.
+        // A short name is qualified under every locale, the one spelled with a dot included.
         assert_eq!(
             run(collision, &[], &["admin"], &[]),
-            r#"{"en":{"admin":"group"},"fr":{"admin":null}}"#
+            r#"{"en":{"admin":"group"},"en.admin":{"admin":null},"fr":{"admin":null}}"#
         );
     }
 
@@ -298,6 +318,40 @@ mod tests {
         assert_eq!(
             apply(&mut subject, &[], &strings(&[&path_of(200)]), &[], lang).unwrap_err(),
             crate::Error::PathTooDeep(path_of(199))
+        );
+    }
+
+    #[test]
+    fn a_qualified_name_keeps_a_locale_that_is_spelled_with_a_dot() {
+        let dotted = r#"{"en":{"title":"English"},"en.admin":{"title":"Admin","other":"Other"}}"#;
+        // PHP strips the text after the last dot of the whole name first, and so exports `en`.
+        assert_eq!(
+            run(dotted, &[], &["en.admin/title"], &[]),
+            r#"{"en.admin":{"title":"Admin"}}"#
+        );
+        assert_eq!(
+            run(dotted, &[], &["en.admin/title.json"], &[]),
+            r#"{"en.admin":{"title":"Admin"}}"#
+        );
+        assert_eq!(
+            run(dotted, &[], &[], &["en.admin/title"]),
+            r#"{"en":{"title":"English"},"en.admin":{"other":"Other"}}"#
+        );
+        // The path below the locale loses the text after its last dot, twice, as in PHP.
+        assert_eq!(
+            run(dotted, &[], &["en.admin/other.x.y"], &[]),
+            r#"{"en.admin":{"other":"Other"}}"#
+        );
+    }
+
+    #[test]
+    fn an_exact_name_cannot_build_a_path_that_is_too_deep() {
+        let key = vec!["a"; 67].join(".");
+        let deep = format!(r#"{{"{key}":{{}},"en":{{"x":1}}}}"#);
+        // The key is a root locale, so the name is exact: its dot path would build 66 levels.
+        assert_eq!(
+            run(&deep, &[], &[&format!("{key}.json")], &[]),
+            format!("error: {}", crate::Error::PathTooDeep(key))
         );
     }
 

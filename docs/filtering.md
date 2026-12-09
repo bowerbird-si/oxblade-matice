@@ -50,9 +50,9 @@ The arguments of `@translations` replace the config for that page. A key that is
 
 A page with restrictions, or with a locale list, never uses the generated file in production; see [The generated file](generated-file.md).
 
-A namespace with a slash is a locale and the path below it: `en/admin` is the group `admin` of the locale `en`, even when a locale is named `en.admin` (the file `lang/en.admin.json`). PHP joins the two into `en.admin`, and its lookup of the exact key finds that locale first, so `except: ["en/admin"]` kept the group and removed the locale.
+A namespace with a slash is a locale and the path below it: `en/admin` is the group `admin` of the locale `en`, even when a locale is named `en.admin` (the file `lang/en.admin.json`), and `en.admin/title` is the path `title` of that locale. PHP joins the first into `en.admin`, and its lookup of the exact key finds that locale first, so `except: ["en/admin"]` kept the group and removed the locale. It strips the text after the last dot of the second before it looks for the locale, so that name ended as `en`.
 
-`__proto__` is refused as a namespace, as it is as a key, and a namespace of `only` may have at most 64 segments below its locale.
+`__proto__` is refused as a namespace, as it is as a key, and a namespace of `only` may have at most 64 segments.
 
 ## From Rust
 

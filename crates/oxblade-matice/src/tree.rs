@@ -72,6 +72,8 @@ struct Loader {
     /// Every listing, so a folder the lang directory lists twice, for its folders and for its
     /// JSON files, is read once.
     names: HashMap<PathBuf, Vec<OsString>>,
+    /// Every JSON file read once and charged once, whatever PHP revisits it.
+    files: HashMap<PathBuf, Array>,
 }
 
 impl Loader {
@@ -83,6 +85,7 @@ impl Loader {
             folders: HashMap::new(),
             listings: 0,
             names: HashMap::new(),
+            files: HashMap::new(),
         }
     }
 
@@ -225,17 +228,19 @@ impl Loader {
                 path: directory.to_path_buf(),
             })?;
             let name = entry.file_name();
-            if !name.to_string_lossy().starts_with('.') {
-                names.push(name);
+            if name.to_string_lossy().starts_with('.') {
+                continue;
             }
+            // Charged as it is listed, so the limit also bounds the listing.
+            if names.len() >= self.entries_left {
+                return Err(Error::TooManyEntries {
+                    path: directory.to_path_buf(),
+                    limit: self.limits.entries,
+                });
+            }
+            names.push(name);
         }
-        self.entries_left = self
-            .entries_left
-            .checked_sub(names.len())
-            .ok_or(Error::TooManyEntries {
-                path: directory.to_path_buf(),
-                limit: self.limits.entries,
-            })?;
+        self.entries_left -= names.len();
         self.listings += 1;
         names.sort_by(|first, second| first.as_encoded_bytes().cmp(second.as_encoded_bytes()));
         self.names.insert(directory.to_path_buf(), names.clone());
@@ -260,6 +265,10 @@ impl Loader {
     /// `json_decode(File::get($path), true)`: the file must hold a JSON object or an array. At
     /// most the bytes left to this load are read, one more to know the file is too large.
     fn read_json_file(&mut self, path: &Path) -> Result<Array> {
+        // PHP reads a file again for each entry that shares a stem with it: once here.
+        if let Some(entries) = self.files.get(path) {
+            return Ok(entries.clone());
+        }
         let failed = |source: io::Error| Error::Read {
             path: path.to_path_buf(),
             source: Arc::new(source),
@@ -279,12 +288,16 @@ impl Loader {
         let json: serde_json::Value = serde_json::from_slice(&bytes).map_err(|_| Error::InvalidJson {
             path: path.to_path_buf(),
         })?;
-        match array::from_json(&json, path)? {
-            Value::Array(entries) => Ok(entries),
-            _ => Err(Error::InvalidJson {
-                path: path.to_path_buf(),
-            }),
-        }
+        let entries = match array::from_json(&json, path)? {
+            Value::Array(entries) => entries,
+            _ => {
+                return Err(Error::InvalidJson {
+                    path: path.to_path_buf(),
+                });
+            }
+        };
+        self.files.insert(path.to_path_buf(), entries.clone());
+        Ok(entries)
     }
 }
 
@@ -499,5 +512,39 @@ mod tests {
             }
         );
         std::fs::remove_dir_all(base.path().join("lang/__proto__")).expect("removed");
+    }
+
+    #[test]
+    fn a_json_file_is_read_once_however_many_entries_share_its_stem() {
+        let base = tempfile::tempdir().expect("a temporary directory");
+        write(&base.path().join("lang/en/a/b.json"), r#"{"b":1}"#);
+        write(&base.path().join("lang/en/a.json"), r#"{"a":1}"#);
+        // 7 bytes each. PHP reads a.json twice, for the folder `a` and for its own entry.
+        assert_eq!(
+            json(
+                base.path(),
+                Limits {
+                    bytes: 14,
+                    entries: 8
+                }
+            ),
+            r#"{"en":{"a":{"b":{"b":1},"a":1}}}"#
+        );
+    }
+
+    #[test]
+    fn the_entry_limit_stops_a_listing_at_the_limit() {
+        let base = tempfile::tempdir().expect("a temporary directory");
+        for index in 0..5 {
+            write(&base.path().join("five").join(index.to_string()), "");
+        }
+        let mut loader = Loader::new(Limits { bytes: 1, entries: 3 });
+        assert_eq!(
+            loader.listed(&base.path().join("five")).unwrap_err(),
+            Error::TooManyEntries {
+                path: base.path().join("five"),
+                limit: 3
+            }
+        );
     }
 }

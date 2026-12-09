@@ -72,7 +72,7 @@ Each item is a row of `parity.toml` with the status `diverged`.
 11. **Some values are refused.** A `__proto__` key, a folder or a file named `__proto__`, an `only` path with such a segment or with more than 64 segments, a number that is not finite and nesting over 128 levels are errors; PHP writes the first, builds the others, prints nothing for the number and decodes up to 512 levels.
 12. **Symbolic links below the lang directory are refused.** PHP follows them; a language pack could add translations from a file outside the directory.
 13. **One load is bounded.** At most 32 MiB of JSON and 200000 entries, and every folder is read once.
-14. **A namespace with a slash is a locale and a path below it.** With a locale named `en.admin`, PHP's `except: ["en/admin"]` removed that locale and kept the group.
+14. **A namespace with a slash is a locale and a path below it.** With a locale named `en.admin`, PHP's `except: ["en/admin"]` removed that locale and kept the group, and `only: ["en.admin/title"]` exported `en`. The locale before the slash is taken as it is spelled.
 15. **The helper is the npm package.** It is unchanged and is loaded through a bundler. The CDN bundle of the PHP package's README defines no global.
 
 A known limit: an integer `-0` in a JSON file prints `-0` where PHP prints `0`.
