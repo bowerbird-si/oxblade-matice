@@ -1,6 +1,6 @@
 # Translation files
 
-oxblade-matice reads a lang directory the way the PHP package does, folder by folder and file by file, with one change: translation groups are JSON files where PHP keeps PHP files. This page shows what is read, in which order, and what is left out.
+How oxblade-matice walks `lang/` directories and JSON translation files, what order it merges them in, and what it ignores.
 
 ## The layout
 

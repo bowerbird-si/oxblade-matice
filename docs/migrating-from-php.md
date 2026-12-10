@@ -1,6 +1,6 @@
 # Migrating from PHP
 
-This page moves a project from genl/matice to oxblade-matice: each PHP call and setting with its Rust equivalent, the template syntax that changes, and every difference the port has, with what to do about it.
+Maps every `genl/matice` call, Blade directive, configuration key and command to its equivalent in oxblade-matice.
 
 ## Before you start
 
@@ -26,6 +26,18 @@ This page moves a project from genl/matice to oxblade-matice: each PHP call and 
 | `catch (LocaleTranslationsFileOrDirNotFoundException $e)` | `Err(Error::LocaleNotFound(locale))` |
 
 ## Templates
+
+Side by side, PHP Blade and oxblade filter locales and namespaces with the same `@translations` directive:
+
+```blade
+{{-- PHP Blade (genl/matice) --}}
+@translations(['en', 'fr'], ['only' => ['auth'], 'except' => ['admin']])
+```
+
+```blade
+{{-- oxblade (oxblade-matice) --}}
+@translations(["en", "fr"], only: ["auth"], except: ["admin"])
+```
 
 | PHP Blade | oxblade |
 | --- | --- |

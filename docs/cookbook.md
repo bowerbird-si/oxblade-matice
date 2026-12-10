@@ -1,6 +1,8 @@
 # Cookbook
 
-Each recipe solves one task from start to finish. The Rust code of every recipe runs as a test in [`tests/recipes.rs`](https://github.com/bowerbird-si/oxblade-matice/blob/main/crates/oxblade-matice/tests/recipes.rs), on the lang directory shown in [Translation files](translation-files.md).
+Tested oxblade-matice recipes for per-page filtering, export assertions, per-request locales and reading generated bundles.
+
+Every recipe below runs as a test in [`tests/recipes.rs`](https://github.com/bowerbird-si/oxblade-matice/blob/main/crates/oxblade-matice/tests/recipes.rs) on the lang directory shown in [Translation files](translation-files.md).
 
 ## Ship only what a page needs
 

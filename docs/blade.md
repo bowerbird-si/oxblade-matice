@@ -1,6 +1,6 @@
 # The directive
 
-`@translations` writes the translations into a page as one script element that declares `Matice`. This page shows how to register it, what its arguments mean, and what it does in production.
+Register `@translations` in oxblade, pass locale and namespace arguments, and control production cache loading.
 
 ## Register
 

@@ -1,6 +1,6 @@
 # Filtering
 
-A lang directory often holds more than a page may send: admin screens, long validation texts, passwords reset messages. `only` and `except` choose what leaves the server, in the config for every page or in one directive for one page. This page has the rules, which are PHP's.
+Limit which locales and translation namespaces leave the server using `only` and `except` in config or `@translations`.
 
 ## Two settings
 

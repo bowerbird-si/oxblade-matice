@@ -1,6 +1,6 @@
 # JavaScript
 
-The browser side is the npm package `matice`: it reads the `Matice` object that `@translations` or the generated file provides, and gives `trans`, `__` and `transChoice`. This page shows the two ways to load it and what to expect.
+Load the upstream `matice` npm package and call `trans`, `__` and `transChoice` against the `Matice` object in the browser.
 
 ## The package
 

@@ -1,6 +1,6 @@
 # The generated file
 
-`matice:generate` writes every translation into one JavaScript file. A bundler imports it, and in production `@translations` reads it instead of the `lang` directory. This page shows how to write the file, what it holds, and how it is used.
+Generate a single JavaScript translations module with `matice:generate` for bundlers and production `@translations` caching.
 
 ## Write it
 

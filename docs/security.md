@@ -1,6 +1,8 @@
 # Security
 
-oxblade-matice turns data files into JavaScript inside an HTML page. This page says what it treats as trusted, what it enforces, and what the application must still do. To report a vulnerability, use the [security policy](../SECURITY.md).
+How oxblade-matice escapes script output, rejects unsafe keys and symlinks, and bounds translation loading.
+
+To report a vulnerability, see the [security policy](../SECURITY.md).
 
 ## What is trusted, and what is data
 

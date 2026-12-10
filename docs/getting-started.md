@@ -1,6 +1,6 @@
 # Getting started
 
-This page installs oxblade-matice, prints a first `Matice` object and registers the directive in a Laravel for Rust application. The program takes a minute to run.
+Install oxblade-matice, print a first `Matice` script element and register `@translations` in Laravel for Rust.
 
 ## Prerequisites
 

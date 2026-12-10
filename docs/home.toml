@@ -45,3 +45,22 @@ lang = "blade"
 code = """
 <h1>@translations(["fr"], only: ["auth"], except: ["admin"])</h1>
 """
+
+[[example]]
+title = "Register in Laravel for Rust"
+text = "Filter exported namespaces in `MaticeConfig` and add `MaticeServiceProvider` next to `BladeServiceProvider`."
+lang = "rust"
+code = """
+use oxblade_laravel::{BladeEngine, BladeServiceProvider};
+use oxblade_matice::{MaticeConfig, laravel::MaticeServiceProvider};
+
+let application = laravel::Application::configure()
+    .with_config(|config, _| {
+        config.section_mut::<MaticeConfig>().only = vec!["auth".into(), "validation".into()];
+    })
+    .with_providers(|providers| {
+        providers.add(BladeServiceProvider::new(|_| BladeEngine::new()));
+        providers.add(MaticeServiceProvider::new());
+    })
+    .create();
+"""

@@ -1,6 +1,6 @@
 # Laravel for Rust
 
-With the `laravel` feature, a Laravel for Rust application gets the directive, the command and the `Matice` service from one service provider, and the settings in one config section. This page shows how to register the provider, what each setting does, and where the locale comes from.
+Register `MaticeServiceProvider`, configure `MaticeConfig`, run `matice:generate` and resolve request locales in Laravel for Rust.
 
 ## Register the provider
 

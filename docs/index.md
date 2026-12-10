@@ -1,21 +1,43 @@
 # oxblade-matice
 
-Rust port of [`genl/matice`](https://github.com/GENL/matice): it hands a Laravel for Rust application's translations to JavaScript, through an `@translations` directive for oxblade that writes them into a page, or a JavaScript file for a bundler.
+Rust port of `genl/matice`: export Laravel for Rust translations to JavaScript via `@translations` or `matice:generate`.
 
 PHP is the oracle. The output is compared with fixtures that PHP itself produces, case by case, and every deliberate difference is listed in the [README](https://github.com/bowerbird-si/oxblade-matice#differences-from-php).
 
+## Start
+
 | If you want to… | Read |
 | --- | --- |
-| Install the crate and render a first page | [Getting started](getting-started.md) |
-| Know which files the crate reads, and how | [Translation files](translation-files.md) |
-| Use `@translations` in a view | [The directive](blade.md) |
-| Export only some locales or namespaces | [Filtering](filtering.md) |
-| Write the JavaScript file for a bundler or for production | [The generated file](generated-file.md) |
-| Read the translations in the browser | [JavaScript](javascript.md) |
-| Register the provider, set the config and run the command | [Laravel for Rust](laravel.md) |
-| Follow a complete recipe | [Cookbook](cookbook.md) |
-| Move a project from PHP | [Migrating from PHP](migrating-from-php.md) |
-| Fix an error | [Troubleshooting](troubleshooting.md) |
-| Know what is escaped and what the application must still do | [Security](security.md) |
+| Install the crate and render a first `Matice` script element | [Getting started](getting-started.md) |
+| Register `MaticeServiceProvider`, set `MaticeConfig` and run `matice:generate` | [Laravel for Rust](laravel.md) |
+
+## Guides
+
+| If you want to… | Read |
+| --- | --- |
+| Understand how `lang/` folders and JSON files are walked and merged | [Translation files](translation-files.md) |
+| Use `@translations` in Blade layouts and views | [The directive](blade.md) |
+| Limit exported locales and namespaces with `only` and `except` | [Filtering](filtering.md) |
+| Build and load the generated ECMAScript module for production | [The generated file](generated-file.md) |
+| Call `trans`, `__` and `transChoice` in the browser | [JavaScript](javascript.md) |
+| Review script escaping, symlink blocking and size bounds | [Security](security.md) |
+
+## Cookbook
+
+| If you want to… | Read |
+| --- | --- |
+| Follow tested recipes for filtering, export tests and per-request locales | [Cookbook](cookbook.md) |
+
+## Reference
+
+| If you want to… | Read |
+| --- | --- |
+| Look up every `Error` variant and fix stale caches or missing globals | [Troubleshooting](troubleshooting.md) |
+
+## Migrating
+
+| If you want to… | Read |
+| --- | --- |
+| Map `genl/matice` calls, Blade syntax and config keys to Rust | [Migrating from PHP](migrating-from-php.md) |
 
 Community package, not affiliated with Laravel.

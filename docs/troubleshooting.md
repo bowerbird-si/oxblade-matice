@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Every failure of oxblade-matice is one `Error` value, or a render error that carries one. This page maps each to its cause and its fix, and answers the questions that come back.
+Diagnose every oxblade-matice `Error` variant, stale production translation files, `blade:check` mismatches and browser globals.
 
 ## Errors
 
@@ -22,11 +22,23 @@ Every failure of oxblade-matice is one `Error` value, or a render error that car
 
 ## The page shows "Using cached translations" but `lang/` changed
 
-In production the directive reads the generated file, not `lang/`. Run `matice:generate` again after a change.
+In production the directive reads the generated file, not `lang/`. Regenerate it after editing translation files:
+
+```sh
+cargo run -- matice:generate
+```
 
 ## `trans` is undefined
 
-The helper did not load, or it loaded before `Matice` existed. Put `@translations` before the application's script. When the translations come from the generated file, assign it to the global first: `window.Matice = Matice`. And load `matice` through a bundler: `dist/matice.min.js` defines no global.
+The helper did not load, or it loaded before `Matice` existed. Put `@translations` before the application's script, and load `matice` through a bundler (`dist/matice.min.js` defines no global). When importing the generated file directly, assign it to `window.Matice` first:
+
+```js
+import { Matice } from './matice_translations';
+import { trans } from 'matice';
+
+window.Matice = Matice;
+console.log(trans('auth.failed'));
+```
 
 ## `blade:check` reports `argument-type` for `@translations`
 
