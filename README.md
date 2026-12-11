@@ -14,7 +14,7 @@ The crate reads an application's `lang` directory and writes a `Matice` object w
 
 ```toml
 [dependencies]
-oxblade-matice = "0.1"
+oxblade-matice = "0.2"
 # The example builds its lang directory in a temporary folder.
 tempfile = "3"
 ```
@@ -117,13 +117,13 @@ The crate has two layers on top of the loader and generator:
 
 | Feature | Default | Adds |
 | --- | --- | --- |
-| `blade` | yes | `blade::register`: the `@translations` directive, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.5 |
-| `laravel` | no | `MaticeServiceProvider` and `matice:generate`, for Laravel for Rust 0.2 with oxblade-laravel 0.5; turns on `blade` |
+| `blade` | yes | `blade::register`: the `@translations` directive, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.6 |
+| `laravel` | no | `MaticeServiceProvider` and `matice:generate`, for Laravel for Rust 0.3 with oxblade-laravel 0.6; turns on `blade` |
 
 For the generator alone, turn the default off:
 
 ```toml
-oxblade-matice = { version = "0.1", default-features = false }
+oxblade-matice = { version = "0.2", default-features = false }
 ```
 
 The settings are the `MaticeConfig` section, with PHP's keys and defaults: `lang_directory`, `use_generated_translations_file_in_prod`, `generate_translations_path`, `only`, `except`, and `json_paths` for PHP's `Lang::addJsonPath()`. The [guide](docs/index.md) covers each part: the files the crate reads, the directive, filtering, the generated file, the JavaScript, and the provider.
@@ -133,10 +133,10 @@ The settings are the `MaticeConfig` section, with PHP's keys and defaults: `lang
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-matice` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
+| `oxblade-matice` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-The `blade` feature is tested with oxblade 0.5 (0.5.0 is the lowest release that compiles), and the `laravel` feature with laravel-rust 0.2 and oxblade-laravel 0.5. The `Matice` object is checked against the npm package `matice` 1.2.0 by `conformance/js/verify.mjs`.
+The `blade` feature is tested with oxblade 0.6 (0.6.0 is the lowest release that compiles), and the `laravel` feature with laravel-rust 0.3 and oxblade-laravel 0.6. The `Matice` object is checked against the npm package `matice` 1.2.0 by `conformance/js/verify.mjs`.
 
 <!-- kit:counts -->
 73 tests · 223 PHP fixtures · 5 fuzz targets (counted by `kit readme`)

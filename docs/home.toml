@@ -2,8 +2,8 @@
 # overview is docs/index.md. Keep the claims in step with the README.
 
 tagline = "Rust port of genl/matice: Laravel translations for JavaScript."
-lead = "oxblade-matice hands a Laravel for Rust application's translations to JavaScript: an `@translations` directive for oxblade writes them into a page, and `matice:generate` writes a file for a bundler. PHP is the oracle: 215 conformance cases compare the output with what genl/matice produces."
-install = "cargo add oxblade-matice"
+lead = "oxblade-matice hands a Laravel for Rust 0.3 application's translations to JavaScript: an `@translations` directive for oxblade 0.6 writes them into a page, and `matice:generate` writes a file for a bundler. PHP is the oracle: 215 conformance cases compare the output with what genl/matice produces."
+install = "cargo add oxblade-matice@0.2"
 
 [[feature]]
 title = "PHP is the oracle"
