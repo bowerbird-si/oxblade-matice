@@ -205,6 +205,7 @@ fn a_foreign_generated_file_is_never_inlined() {
 
 /// Where a script element is not allowed, the browser takes the directive's output for text and
 /// prints the translations: the documented limit of the placement, shown with a browser's parser.
+#[cfg(feature = "blade")]
 #[test]
 fn inside_an_attribute_or_a_textarea_the_directive_is_text_not_a_script() {
     use oxblade::engine::Environment;

@@ -56,7 +56,18 @@ fn render(case: &Json, php: &Json, difference: Option<&Json>, fixtures: &[Json])
         .unwrap_or_else(|| vec![Json::Null]);
     let mut html = Vec::new();
     let mut failure = None;
-    if !compile_only {
+    if compile_only {
+        let template = case["oxblade"].as_str().expect("an oxblade template");
+        let environment = oxblade_matice::blade::register(
+            Environment::builder(MemoryLoader::new().view("probe", template)),
+            Arc::clone(&matice),
+        )
+        .expect("`translations` is free")
+        .build();
+        let errors = environment.compile_views(["probe"]);
+        assert!(errors.is_empty(), "{id}: {errors:?}");
+        assert!(!matice.config().generate_translations_path.exists(), "{id}");
+    } else {
         for request in &requests {
             let data: ValueMap<'_> = case["data"]
                 .as_object()

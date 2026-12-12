@@ -217,6 +217,10 @@
             "class": "Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException",
             "message": "The \"<base>/lang\" directory does not exist.",
             "status": null,
+            "console": {
+                "status": 1,
+                "output": "\nIn Finder.php line 648:\n                                                                                      \n  The \"<base>/lang\" directory does not exist.  \n                                                                                      \n\nmatice:generate [--no-export]\n\n"
+            },
             "id": "missing-lang-directory"
         },
         {

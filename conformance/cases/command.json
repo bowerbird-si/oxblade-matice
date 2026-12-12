@@ -9,7 +9,7 @@
     {"id": "unicode", "tree": "unicode"},
     {"id": "empty-tree", "tree": "empty", "no_export": true},
     {"id": "overwrites-existing-file", "tree": "shop", "cached": {"content": "stale"}},
-    {"id": "missing-lang-directory", "tree": null},
+    {"id": "missing-lang-directory", "tree": null, "check_console_failure": true},
     {"id": "invalid-json", "tree": "broken-json"},
     {"id": "unknown-lang-directory", "tree": "shop", "config": {"lang_directory": "elsewhere"}}
   ]

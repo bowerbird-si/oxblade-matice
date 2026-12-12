@@ -14,6 +14,7 @@ ini_set('serialize_precision', '-1');
 ini_set('precision', '14');
 date_default_timezone_set('UTC');
 setlocale(LC_ALL, 'C');
+putenv('COLUMNS=160');
 
 require __DIR__ . '/vendor/autoload.php';
 
@@ -21,6 +22,7 @@ use Genl\Matice\Commands\TranslationsGeneratorCommand;
 use Genl\Matice\MaticeServiceProvider;
 use Illuminate\Support\Facades\{Blade, Lang};
 use Orchestra\Testbench\Foundation\Application as TestbenchApplication;
+use Symfony\Component\Console\Application as ConsoleApplication;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
@@ -114,6 +116,17 @@ function run_case(array $case, string $group, string $base): array
             'message' => normalise($error->getMessage(), $base),
             'status' => method_exists($error, 'getStatusCode') ? $error->getStatusCode() : null,
         ];
+        if ($group === 'command' && ($case['check_console_failure'] ?? false)) {
+            // The console application catches the exception and reports the exit code and diagnostic.
+            $console = new ConsoleApplication();
+            $console->setAutoExit(false);
+            $command = $app->make(TranslationsGeneratorCommand::class);
+            $command->setLaravel($app);
+            $console->addCommand($command);
+            $output = new BufferedOutput();
+            $status = $console->run(new ArrayInput(['command' => $command->getName()]), $output);
+            $entry['console'] = normalise(['status' => $status, 'output' => $output->fetch()], $base);
+        }
     }
     remove($base);
     if (file_exists($base)) {

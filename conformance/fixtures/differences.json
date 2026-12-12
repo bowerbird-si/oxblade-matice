@@ -154,6 +154,15 @@
         }
       ]
     },
+    "generate/diff-locale-with-control-character": {
+      "reason": "The port escapes the escape control character in the locale. PHP writes it raw.",
+      "replace": [
+        {
+          "php": "locale: 'en\u001bx',",
+          "rust": "locale: 'en\\u001Bx',"
+        }
+      ]
+    },
     "generate/diff-locale-with-quote": {
       "reason": "The locale is a JavaScript string literal: `'`, `\\`, line breaks, both line separators and every `<` are escaped. PHP writes the locale as it is.",
       "replace": [

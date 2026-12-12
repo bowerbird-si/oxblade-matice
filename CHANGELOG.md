@@ -6,6 +6,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Changed
+
+- Expanded the PHP parity cases for directive filters, compile-only rendering, locale escaping and command output.
+
 ## [0.2.0] - 2026-12-11
 
 Requires `oxblade` 0.6 (feature `blade`), `oxblade-laravel` 0.6, and `laravel-rust` 0.3 (feature

@@ -84,9 +84,11 @@ fn check(
 fn generate_file_matches_php() {
     let cases = cases("command");
     let fixtures = fixtures("command");
+    assert_eq!(cases.len(), fixtures.len(), "every case has a fixture");
     let mut failures = Vec::new();
     for (case, php) in cases.iter().zip(&fixtures) {
         let id = case["id"].as_str().expect("an id");
+        assert_eq!(php["id"], id);
         let base = setup(case);
         let generator = matice(case, base.path());
         prepare_cache(case, &generator);

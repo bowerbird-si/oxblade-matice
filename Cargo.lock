@@ -2484,7 +2484,7 @@ dependencies = [
 
 [[package]]
 name = "oxblade-matice"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "dom_query",
  "html5ever",

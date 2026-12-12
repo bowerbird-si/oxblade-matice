@@ -27,12 +27,12 @@ outputs = ["conformance/fixtures"]
 hand_maintained = ["conformance/fixtures/differences.json"]
 
 [fixtures]
-count = 223
+count = 224
 source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-09
+verified = 2026-12-12
 
 # One row per upstream ability. `tests/<file>.rs::<test>` names a test; `conformance/cases/<group>.json#<id>`
 # names a case PHP generated. `design/plan.md` section 2 explains each behaviour and section 4 every
@@ -107,7 +107,7 @@ core = true
 id = "generator.js-object"
 upstream = "makeMaticeJSObject: the Matice object with json_encode"
 status = "diverged"
-tests = ["crates/oxblade-matice/tests/generate.rs::matches_pinned_php", "conformance/cases/generate.json#diff-locale-with-quote", "conformance/cases/generate.json#diff-script-openers-js", "crates/oxblade-matice/tests/script_safety.rs::hostile_locales_and_restrictions_stay_strings", "crates/oxblade-matice/tests/script_safety.rs::the_same_pages_from_php_s_bytes_break"]
+tests = ["crates/oxblade-matice/tests/generate.rs::matches_pinned_php", "conformance/cases/generate.json#diff-locale-with-quote", "conformance/cases/generate.json#diff-locale-with-control-character", "conformance/cases/generate.json#diff-script-openers-js", "crates/oxblade-matice/tests/script_safety.rs::hostile_locales_and_restrictions_stay_strings", "crates/oxblade-matice/tests/script_safety.rs::the_same_pages_from_php_s_bytes_break"]
 core = true
 reason = "The locale and the fallback locale are written as JavaScript string literals (quotes, backslashes, line breaks, both line separators and every < escaped); PHP writes them as they are. The < of <!-- and of <script is written \\u003C in the translations, because together inside one script element they stop the element's own </script> from ending it. Every control character of a locale is escaped too, so the file reads back."
 
@@ -178,7 +178,7 @@ reason = "Matice::list() returns the tree; the translator of Laravel for Rust ha
 id = "command.matice-generate"
 upstream = "matice:generate (TranslationsGeneratorCommand)"
 status = "diverged"
-tests = ["crates/oxblade-matice/tests/generate.rs::generate_file_matches_php", "crates/oxblade-matice/tests/laravel.rs::provider_gives_the_directive_the_service_and_the_command", "conformance/cases/command.json#default"]
+tests = ["crates/oxblade-matice/tests/generate.rs::generate_file_matches_php", "crates/oxblade-matice/tests/laravel.rs::provider_gives_the_directive_the_service_and_the_command", "crates/oxblade-matice/tests/laravel.rs::command_status_and_console_match_php", "conformance/cases/command.json#default", "conformance/cases/command.json#missing-lang-directory"]
 core = true
 reason = "The generated file's header names the Rust command (cargo run -- matice:generate) where PHP's names php artisan matice:generate. Every other byte of the file is PHP's."
 

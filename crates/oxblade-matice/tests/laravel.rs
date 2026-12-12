@@ -140,6 +140,48 @@ async fn provider_gives_the_directive_the_service_and_the_command() {
 }
 
 #[tokio::test]
+async fn command_status_and_console_match_php() {
+    for id in ["default", "missing-lang-directory"] {
+        let case = common::cases("command")
+            .into_iter()
+            .find(|case| case["id"] == id)
+            .expect("a command case");
+        let php = common::fixtures("command")
+            .into_iter()
+            .find(|case| case["id"] == id)
+            .expect("a command fixture");
+        let base = common::setup(&case);
+        let settings = common::matice(&case, base.path()).config().clone();
+        let generated_path = settings.generate_translations_path.clone();
+        let application = Application::configure()
+            .for_testing(base.path())
+            .with_config(move |config, _| {
+                config.set(settings);
+            })
+            .with_providers(|providers| {
+                providers.add(MaticeServiceProvider::new());
+            })
+            .create();
+        let result = application.command("matice:generate").await;
+        assert_eq!(result.output(), "", "{id}");
+        let stderr = result
+            .error_output()
+            .replace(base.path().to_str().expect("a UTF-8 test path"), "<base>");
+        if php["kind"] == "error" {
+            result.assert_exit_code(php["console"]["status"].as_u64().unwrap().try_into().unwrap());
+            // Symfony frames the diagnostic in a box. Compare the message inside it.
+            let message = php["message"].as_str().unwrap();
+            assert!(php["console"]["output"].as_str().unwrap().contains(message));
+            assert_eq!(stderr.trim_end(), message, "{id}");
+            assert!(!generated_path.exists(), "{id}");
+        } else {
+            result.assert_exit_code(php["out"]["status"].as_u64().unwrap().try_into().unwrap());
+            assert_eq!(stderr, php["out"]["output"].as_str().unwrap(), "{id}");
+        }
+    }
+}
+
+#[tokio::test]
 async fn the_request_locale_is_the_page_s_locale() {
     let app = application("@translations(\"fr\")", Environment::Testing, true);
     boot(&app).await;

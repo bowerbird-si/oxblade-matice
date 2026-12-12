@@ -48,6 +48,7 @@
     {"id": "missing-lang-directory", "tree": null},
     {"id": "invalid-json", "tree": "broken-json"},
     {"id": "cache-without-html-checked-before-loading", "tree": null, "use_cache": true, "wrap_in_html": false},
+    {"id": "diff-locale-with-control-character", "tree": "shop", "app": {"locale": "en\u001bx"}},
     {"id": "diff-locale-with-quote", "tree": "shop", "app": {"locale": "en'x"}},
     {"id": "diff-locale-with-line-separator", "tree": "shop", "app": {"locale": "fr x"}},
     {"id": "diff-locale-with-newline", "tree": "shop", "app": {"locale": "en\nx"}},
