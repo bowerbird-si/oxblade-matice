@@ -1,6 +1,6 @@
 # Plan: port genl/matice to Laravel for Rust and oxblade
 
-Status: reviewed design of record (revision 2). Issue: GIN-4784. Crate and repository: `oxblade-matice`.
+Status: reviewed design of record (revision 2). Crate and repository: `oxblade-matice`.
 Revision 1 was reviewed on 5 Dec 2026 by Codex `gpt-6.2-sol` (`xhigh`, verdict HOLD, 12 findings) and by
 Opus `claude-opus-5-5` (naming and docs). Every finding is folded into this revision; section 11 keeps the
 log. Targets: oxblade 0.3, oxblade-laravel 0.3, laravel-rust 0.2.
