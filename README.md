@@ -1,7 +1,7 @@
 # oxblade-matice
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-matice/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-matice/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-matice?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-matice) [![docs.rs](https://img.shields.io/docsrs/oxblade-matice?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-matice) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20224%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-matice/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-matice/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-matice?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-matice) [![docs.rs](https://img.shields.io/docsrs/oxblade-matice?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-matice) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20224%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`genl/matice`](https://github.com/GENL/matice): Laravel translations for JavaScript, from an `@translations` directive for [oxblade](https://github.com/bowerbird-si/oxblade) or a generated file for a bundler.
@@ -14,7 +14,7 @@ The crate reads an application's `lang` directory and writes a `Matice` object w
 
 ```toml
 [dependencies]
-oxblade-matice = "0.3"
+oxblade-matice = "0.4"
 # The example builds its lang directory in a temporary folder.
 tempfile = "3"
 ```
@@ -126,13 +126,13 @@ The crate has two layers on top of the loader and generator:
 
 | Feature | Default | Adds |
 | --- | --- | --- |
-| `blade` | yes | `blade::register`: the `@translations` directive, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.6 |
-| `laravel` | no | `MaticeServiceProvider` and `matice:generate`, for Laravel for Rust 0.4 with oxblade-laravel 0.6; turns on `blade` |
+| `blade` | yes | `blade::register`: the `@translations` directive, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.8 |
+| `laravel` | no | `MaticeServiceProvider` and `matice:generate`, for Laravel for Rust 0.5 with oxblade-laravel 0.8; turns on `blade` |
 
 For the generator alone, turn the default off:
 
 ```toml
-oxblade-matice = { version = "0.3", default-features = false }
+oxblade-matice = { version = "0.4", default-features = false }
 ```
 
 The settings are the `MaticeConfig` section, with PHP's keys and defaults: `lang_directory`, `use_generated_translations_file_in_prod`, `generate_translations_path`, `only`, `except`, and `json_paths` for PHP's `Lang::addJsonPath()`. The [guide](docs/index.md) covers each part: the files the crate reads, the directive, filtering, the generated file, the JavaScript, and the provider.
@@ -142,10 +142,10 @@ The settings are the `MaticeConfig` section, with PHP's keys and defaults: `lang
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-matice` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `oxblade-matice` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-The `blade` feature is tested with oxblade 0.7 (0.6.0 is the lowest release that compiles), and the `laravel` feature with laravel-rust 0.3 and oxblade-laravel 0.6. The `Matice` object is checked against the npm package `matice` 1.2.0 by `conformance/js/verify.mjs`.
+The `blade` feature is tested with oxblade 0.8 (0.8.0 is the lowest release that compiles), and the `laravel` feature with laravel-rust 0.5 and oxblade-laravel 0.8. The `Matice` object is checked against the npm package `matice` 1.2.0 by `conformance/js/verify.mjs`.
 
 <!-- kit:counts -->
 74 tests · 224 PHP fixtures · 5 fuzz targets (counted by `kit readme`)

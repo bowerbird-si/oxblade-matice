@@ -5,10 +5,10 @@ Install oxblade-matice, print a first `Matice` script element and register `@tra
 ## Prerequisites
 
 - Rust 1.99 or newer.
-- For the directive, [oxblade](https://oss.bowerbird.si/oxblade/) 0.6.
-- For the service provider and the command, [Laravel for Rust](https://laravel.com/rust) 0.3 with [oxblade-laravel](https://oss.bowerbird.si/oxblade/) 0.6.
+- For the directive, [oxblade](https://oss.bowerbird.si/oxblade/) 0.8.
+- For the service provider and the command, [Laravel for Rust](https://laravel.com/rust) 0.5 with [oxblade-laravel](https://oss.bowerbird.si/oxblade/) 0.8.
 
-The lowest releases that compile are oxblade 0.7.0 and oxblade-laravel 0.6.0; CI tests 0.6.0. The crate enables only oxblade's `check` feature on its own; the `laravel` feature brings the rest through oxblade-laravel.
+The lowest releases that compile are oxblade 0.8.0 and oxblade-laravel 0.8.0; CI tests those. The crate enables only oxblade's `check` feature on its own; the `laravel` feature brings the rest through oxblade-laravel.
 
 ## Install
 
@@ -16,7 +16,7 @@ The crate is on crates.io:
 
 ```toml
 [dependencies]
-oxblade-matice = "0.3"
+oxblade-matice = "0.4"
 # The quick start builds its lang directory in a temporary folder.
 tempfile = "3"
 ```
@@ -24,7 +24,7 @@ tempfile = "3"
 The `laravel` feature is off by default. Add it for the service provider and the command; it turns on `blade` too:
 
 ```toml
-oxblade-matice = { version = "0.3", features = ["laravel"] }
+oxblade-matice = { version = "0.4", features = ["laravel"] }
 ```
 
 ## A first object
